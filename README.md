@@ -1,7 +1,5 @@
 # The Backtest Files
 
-The backtests behind The Backtest Files, in code.
-
 Code and results for [The Backtest Files](https://www.youtube.com/@TheBacktestFiles) on YouTube.
 
 Every file takes a trading strategy that's sold as "guaranteed", writes its rules down, codes them, and tests them on years of real market data with real costs. Every rule, number and line of code behind each video is here.
