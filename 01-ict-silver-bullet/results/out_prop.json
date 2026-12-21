@@ -1,0 +1,81 @@
+[
+ {
+  "label": "canonical risk $200",
+  "pass_rate": 0.082,
+  "fail_rate": 0.893,
+  "open": 0.025,
+  "med_days_pass": 58.5,
+  "med_days_fail": 34.0,
+  "skipped_trades_too_wide": 0.009
+ },
+ {
+  "label": "canonical risk $300",
+  "pass_rate": 0.158,
+  "fail_rate": 0.826,
+  "open": 0.016,
+  "med_days_pass": 30.0,
+  "med_days_fail": 18.0,
+  "skipped_trades_too_wide": 0.003
+ },
+ {
+  "label": "canonical risk $400",
+  "pass_rate": 0.183,
+  "fail_rate": 0.808,
+  "open": 0.01,
+  "med_days_pass": 17.0,
+  "med_days_fail": 12.0,
+  "skipped_trades_too_wide": 0.001
+ },
+ {
+  "label": "canonical risk $500",
+  "pass_rate": 0.205,
+  "fail_rate": 0.791,
+  "open": 0.004,
+  "med_days_pass": 11.0,
+  "med_days_fail": 9.0,
+  "skipped_trades_too_wide": 0.0
+ },
+ {
+  "label": "best_of_48 risk $200",
+  "pass_rate": 0.292,
+  "fail_rate": 0.671,
+  "open": 0.037,
+  "med_days_pass": 66.0,
+  "med_days_fail": 39.0,
+  "skipped_trades_too_wide": 0.003
+ },
+ {
+  "label": "best_of_48 risk $300",
+  "pass_rate": 0.304,
+  "fail_rate": 0.687,
+  "open": 0.009,
+  "med_days_pass": 29.0,
+  "med_days_fail": 20.0,
+  "skipped_trades_too_wide": 0.0
+ },
+ {
+  "label": "best_of_48 risk $400",
+  "pass_rate": 0.294,
+  "fail_rate": 0.7,
+  "open": 0.006,
+  "med_days_pass": 17.0,
+  "med_days_fail": 12.0,
+  "skipped_trades_too_wide": 0.0
+ },
+ {
+  "label": "best_of_48 risk $500",
+  "pass_rate": 0.299,
+  "fail_rate": 0.695,
+  "open": 0.006,
+  "med_days_pass": 11.0,
+  "med_days_fail": 9.0,
+  "skipped_trades_too_wide": 0.0
+ },
+ {
+  "label": "coin flip 2R risk $300",
+  "pass_rate": 0.17,
+  "fail_rate": 0.83,
+  "med_days_pass": 24.0,
+  "med_days_fail": 17.0
+ }
+]

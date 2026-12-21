@@ -1,2 +1,23 @@
-# The_files
-The Backtest in code
+# The Backtest Files
+
+The backtests behind The Backtest Files, in code.
+
+Code and results for [The Backtest Files](https://www.youtube.com/@TheBacktestFiles) on YouTube.
+
+Every file takes a trading strategy that's sold as "guaranteed", writes its rules down, codes them, and tests them on years of real market data with real costs. Every rule, number and line of code behind each video is here.
+
+| File | Strategy | Market | Result after costs | Verdict |
+| --- | --- | --- | --- | --- |
+| [01](01-ict-silver-bullet) | ICT Silver Bullet | NQ futures, 2010–2023 | −$21,970 per contract, 2,967 trades | No edge |
+
+## Rules for every file
+
+- **Development data ends three years before the data does.** The last three years (from 16 Dec 2023 on NQ/ES) are sealed and are only opened in a final test, and only when announced.
+- **Costs are always in.** Commissions plus slippage on stops and time exits.
+- **The rules are coded as taught.** Where a rule is vague, the README of each file says how it was read.
+
+## Data
+
+The market data itself isn't in this repo: it is licensed (Databento GLBX.MDP3, OHLCV-1m). Each file's `run_all.sh` rebuilds every result from the raw downloads.
+
+Not financial advice. Results come from historical data and don't predict future returns.

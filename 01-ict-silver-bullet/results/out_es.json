@@ -1,0 +1,60 @@
+{
+ "es_canonical": {
+  "n": 2885,
+  "win": 0.355,
+  "avgR": -0.029,
+  "pf": 0.937,
+  "net": -25962.5,
+  "avg": -8.999,
+  "sharpe": -0.343,
+  "maxdd": -39725.0,
+  "t": -1.273,
+  "avg_ticks": -0.32,
+  "cost_share": 0.1,
+  "med_risk": 3.0
+ },
+ "mes_canonical": {
+  "n": 2885,
+  "win": 0.354,
+  "avgR": -0.029,
+  "pf": 0.872,
+  "net": -5481.25,
+  "avg": -1.9,
+  "sharpe": -0.723,
+  "maxdd": -6607.5,
+  "t": -2.687,
+  "avg_ticks": -0.32,
+  "cost_share": 0.173,
+  "med_risk": 3.0
+ },
+ "es_best": {
+  "n": 1666,
+  "win": 0.365,
+  "avgR": 0.016,
+  "pf": 1.064,
+  "net": 16307.5,
+  "avg": 9.788,
+  "sharpe": 0.254,
+  "maxdd": -8617.5,
+  "t": 0.942,
+  "avg_ticks": 1.183,
+  "cost_share": 0.081,
+  "med_risk": 3.25
+ },
+ "mes_best": {
+  "n": 1666,
+  "win": 0.364,
+  "avgR": 0.016,
+  "pf": 0.999,
+  "net": -35.25,
+  "avg": -0.021,
+  "sharpe": -0.005,
+  "maxdd": -1482.25,
+  "t": -0.02,
+  "avg_ticks": 1.183,
+  "cost_share": 0.142,
+  "med_risk": 3.25
+ },
+ "es_canonical_grossR": 0.032332014107374275,
+ "es_best_grossR": 0.0711327890851905
+}
