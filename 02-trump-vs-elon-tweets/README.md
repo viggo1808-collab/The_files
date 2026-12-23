@@ -44,7 +44,7 @@ An AI read 41,694 posts from both men, shuffled, without names, dates or prices,
 - The AI still guessed the author on 95% of its trades, so "blind" is only partly true, and it may know famous events. It did not help.
 - The bot reads only the first 300 characters. That is why it shorted the 9 Apr 2025 tariff pause: the word PAUSE is character 828.
 - Asked twice, it picked the same side 88% of the time when it traded both times, but it often changed its mind on trade or skip.
-- Few crypto posts per year. Big single moves are often coincidence: Trump's biggest Dogecoin "win" ("AMERICA FIRST!", 3 Apr 2023, +31.1%) is Twitter swapping its logo for the Doge dog about 40 minutes later.
+- Few crypto posts per year. Big single moves are often coincidence: Trump's biggest Dogecoin "win" ("AMERICA FIRST!", 3 Apr 2023, +31.1%) is Twitter swapping its logo for the Doge dog within the same hour (the price jumps 33 minutes after the post).
 - Dogecoin before 3 Jun 2021 is Binance DOGEUSDT, after that Coinbase.
 
 ## Files
