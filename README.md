@@ -7,10 +7,11 @@ Every file takes a trading strategy that's sold as "guaranteed", writes its rule
 | File | Strategy | Market | Result after costs | Verdict |
 | --- | --- | --- | --- | --- |
 | [01](01-ict-silver-bullet) | ICT Silver Bullet | NQ futures, 2010–2023 | −$21,970 per contract, 2,967 trades | No edge |
+| [02](02-trump-vs-elon-tweets) | Trading Trump's and Elon's tweets | Bitcoin and Dogecoin, 2019–2026 | $10,000 became $0.14 and $0.28 | No edge. Elon moved Dogecoin until it faded |
 
 ## Rules for every file
 
-- **Development data ends three years before the data does.** The last three years (from 16 Dec 2023 on NQ/ES) are sealed and are only opened in a final test, and only when announced.
+- **Futures files: development data ends three years before the data does.** The last three years (from 16 Dec 2023 on NQ/ES) are sealed and are only opened in a final test, and only when announced.
 - **Costs are always in.** Commissions plus slippage on stops and time exits.
 - **The rules are coded as taught.** Where a rule is vague, the README of each file says how it was read.
 
