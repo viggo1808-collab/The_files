@@ -1,0 +1,15 @@
+3475 NQ sessions, 3475 ES, 3475 shared, 8 dropped (different expiry month), 3467 used 2010-06-07 2023-12-15
+{'setup': 'Order block', 'tf': 5, 'n': 3, 'R': 3.0, 'window': '2:00-5:00', 'entry': 'edge', 'n_smt': 573, 'n_no': 2179, 'smt_R': -0.0443185664151441, 'no_R': -0.1584601038113218, 'uplift': 0.1141415373961776, 't': 1.314713678434464, 'n_acc': 567, 'net': 11350.0, 'sharpe': 0.4545421777239495, 'net_no': -23730.0, 'sharpe_no': -0.4874963243921792}
+base 567 11350.0 win 0.291005291005291 R -0.04726071228829845 maxdd -4475.0
+SURVIVES double costs [2845.0]
+SURVIVES micros [568.0]
+SURVIVES one bar late [8185.0]
+SURVIVES move the target [5032.5, 11220.0, 11827.5, 13647.5]
+FAILS    chart 4 or 6 minutes [-790.0, 5515.0]
+SURVIVES window 10 min earlier / later [12750.0, 10695.0]
+FAILS    drop best 5% of trades [-16270.0]
+FAILS    same rules on ES [-7702.5]
+FAILS    luck of 972 tries [np.float64(0.0)]
+5 of 9
+{2010: -620.0, 2011: -1125.0, 2012: -140.0, 2013: -745.0, 2014: -25.0, 2015: -1285.0, 2016: 560.0, 2017: -260.0, 2018: 1665.0, 2019: 630.0, 2020: 4175.0, 2021: 2475.0, 2022: 7370.0, 2023: -1325.0}
+expected best Sharpe from luck alone 1.610645286366256
