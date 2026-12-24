@@ -1,0 +1,39 @@
+3475 NQ sessions, 3475 ES, 3475 shared, 8 dropped (different expiry month), 3467 used 2010-06-07 2023-12-15
+--- with/without, luck check on prop dollars
+        setup      smt       no    diff       lo     hi     p  random_beats  holm
+    SMT alone -159.910 -145.082 -14.828  -67.135 38.402 0.648         0.676 1.000
+          FVG  -71.508  -15.391 -56.117 -116.875  4.838 0.058         0.970 0.349
+Inversion FVG  -21.195  -25.754   4.559  -83.855 97.640 0.850         0.425 1.000
+  Order block -163.622 -115.406 -48.216 -175.421 77.300 0.396         0.802 1.000
+      Breaker -103.659  -68.164 -35.495 -138.838 69.477 0.561         0.720 1.000
+Silver Bullet  -57.762  -35.513 -22.250 -130.248 84.799 0.715         0.644 1.000
+--- ladder
+        setup        step      n  per_year     avg      se   win    n1    avg1     total1  pass_rate
+          FVG   every one 133848  9900.000 -65.450   4.940 0.361 19816 -53.580 -1061747.5      0.073
+          FVG  + killzone  16218  1199.556 -25.301  11.780 0.385  7235 -47.242  -341793.0      0.206
+          FVG     + sweep  10397   769.009 -29.190  14.074 0.381  5629 -54.555  -307092.0      0.218
+          FVG       + SMT   2864   211.834 -71.508  27.965 0.376  1910 -93.715  -178996.0      0.108
+          FVG + key level    435    32.175   9.311  70.446 0.425   311 -28.674    -8917.5      0.448
+          FVG      + bias    235    17.382  46.666  98.213 0.413   166 -11.283    -1873.0      0.000
+Inversion FVG   every one  54494  4030.621 -61.462   5.761 0.357 25207 -55.878 -1408528.0      0.084
+Inversion FVG  + killzone   7301   540.015 -25.001  15.543 0.362  5106 -21.781  -111216.0      0.291
+Inversion FVG     + sweep   6304   466.272 -12.673  16.949 0.367  4647  -0.674    -3132.5      0.350
+Inversion FVG       + SMT   1207    89.275 -21.195  41.336 0.364  1055 -16.116   -17002.0      0.264
+Inversion FVG + key level    251    18.565  37.787  93.597 0.378   227  22.905     5199.5      0.103
+Inversion FVG      + bias    139    10.281  65.000 128.385 0.388   126  11.587     1460.0      0.000
+years to +10%: 14.964028776978417 trades 153.84615384615384  years to prove: 202.62470928851445
+--- crystal ball
+SMT alone       with SMT    285.2  without    340.6   pass rate 0.951 0.922
+FVG             with SMT    340.6  without    430.6   pass rate 1.000 0.998
+Inversion FVG   with SMT    484.5  without    496.5   pass rate 1.000 0.987
+Order block     with SMT    100.0  without    218.7   pass rate 0.556 0.805
+Breaker         with SMT    382.8  without    451.1   pass rate 1.000 1.000
+Silver Bullet   with SMT    552.3  without    596.2   pass rate 1.000 1.000
+--- the bug
+wrong sort 20623 total 604880 avg 29.3 sharpe 0.82 years up 9 win 0.396 {'pass_rate': np.float64(0.19241898148148148), 'phase1': np.float64(0.375), 'attempts': 3456, 'unfinished': 11, 'bought': 441, 'passed': 76, 'blown': 364, 'median_days': 7.0}
+right sort 19816 total -1061748 avg -53.6 sharpe -1.49 years up 2 win 0.366 {'pass_rate': np.float64(0.07349537037037036), 'phase1': np.float64(0.20225694444444445), 'attempts': 3456, 'unfinished': 11, 'bought': 448, 'passed': 33, 'blown': 414, 'median_days': 6.0}
+--- the best of 972
+NQ 567 one contract 11350.0 1% risk -28854 avg -50.9 {'pass_rate': np.float64(0.31), 'phase1': np.float64(0.413), 'attempts': 504, 'unfinished': 20, 'bought': 16, 'passed': 4, 'blown': 11, 'median_days': 173.0}
+ES 483 one contract -7702.5 1% risk -168660 avg -349.2 {'pass_rate': np.float64(0.044), 'phase1': np.float64(0.122), 'attempts': 435, 'unfinished': 21, 'bought': 18, 'passed': 0, 'blown': 17, 'median_days': 148.0}
+--- money curves
+{('SMT alone', 'SMT'): np.float64(-439899.0), ('FVG', 'SMT'): np.float64(-178996.0), ('Inversion FVG', 'SMT'): np.float64(-17002.0), ('Order block', 'SMT'): np.float64(-100799.5), ('Breaker', 'SMT'): np.float64(-86153.0), ('Silver Bullet', 'SMT'): np.float64(-53834.5)} -876684.0
