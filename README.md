@@ -8,6 +8,7 @@ Every file takes a trading strategy that's sold as "guaranteed", writes its rule
 | --- | --- | --- | --- | --- |
 | [01](01-ict-silver-bullet) | ICT Silver Bullet | NQ futures, 2010–2023 | −$21,970 per contract, 2,967 trades | No edge |
 | [02](02-trump-vs-elon-tweets) | Trading Trump's and Elon's tweets | Bitcoin and Dogecoin, 2019–2026 | $10,000 became $0.14 and $0.28 | No edge. Elon moved Dogecoin until it faded |
+| [03](03-smt-divergence) | SMT divergence, on six setups | NQ futures with ES, 2010–2023 | Five of six setups got worse with SMT, all within luck | No edge |
 
 ## Rules for every file
 
