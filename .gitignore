@@ -5,3 +5,4 @@ data/
 glbx-mdp3-*.csv
 __pycache__/
 .DS_Store
+*.so
