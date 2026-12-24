@@ -1,0 +1,41 @@
+3475 NQ sessions, 3475 ES, 3475 shared, 8 dropped (different expiry month), 3467 used 2010-06-07 2023-12-15
+A. Is the "high holds" gap just distance? high survives the next hour, by distance from price to the high (in average ranges), killzone
+                  mean         size      
+smt              False  True  False True 
+q                                        
+(-0.001, 1.241]  0.166  0.176  1816   620
+(1.241, 1.919]   0.325  0.281  1866   570
+(1.919, 2.759]   0.429  0.422  1829   607
+(2.759, 4.084]   0.582  0.593  1767   669
+(4.084, 21.253]  0.765  0.799  1592   844
+median distance {False: 2.22, True: 2.53}
+gap raw 0.0379813145229686  gap at equal distance 0.0005225455847587046
+B. Silver Bullet: how often does a random filter of the same size do at least as well in dollars?
+SMT 2370.0 random median -8257.5 share at least as good 0.2555
+C. Who lies, ES traded
+SMT alone traded market took it 1469 -0.333 | other one took it 1845 -0.23 diff -0.103 -0.211 0.001
+FVG traded market took it 993 -0.058 | other one took it 1325 0.005 diff -0.063 -0.194 0.065
+Inversion FVG traded market took it 555 -0.0 | other one took it 306 -0.087 diff 0.087 -0.111 0.289
+Order block traded market took it 262 -0.156 | other one took it 327 -0.088 diff -0.068 -0.303 0.165
+Breaker traded market took it 495 -0.161 | other one took it 168 -0.163 diff 0.002 -0.244 0.232
+D. Wider window 9:30-15:00, 5 min, locked settings: uplift vs all, vs AGREE
+SMT alone 6500 16054 SMT -0.142 without -0.124 uplift -0.018 (np.float64(-0.057), np.float64(0.02)) p 0.4537 | vs agree -0.018 p 0.4537
+FVG 5579 28684 SMT -0.038 without 0.005 uplift -0.043 (np.float64(-0.086), np.float64(-0.0)) p 0.0232 | vs agree -0.043 p 0.0364
+Inversion FVG 2526 12521 SMT -0.067 without -0.004 uplift -0.063 (np.float64(-0.124), np.float64(-0.001)) p 0.0336 | vs agree -0.069 p 0.021
+Order block 830 2889 SMT -0.077 without -0.108 uplift 0.03 (np.float64(-0.076), np.float64(0.14)) p 0.5161 | vs agree 0.003 p 0.8048
+Breaker 1306 3717 SMT -0.065 without -0.019 uplift -0.046 (np.float64(-0.127), np.float64(0.036)) p 0.2877 | vs agree -0.049 p 0.2615
+E. Limit orders need price to trade 1 tick THROUGH: uplift in the locked cells
+FVG SMT -0.102 without -0.037
+Inversion FVG SMT -0.047 without -0.057
+Order block SMT -0.205 without -0.198
+Breaker SMT -0.137 without -0.097
+F. per year uplift, FVG and inversion FVG
+FVG {2010: -0.03, 2011: -0.01, 2012: -0.1, 2013: -0.17, 2014: 0.09, 2015: 0.04, 2016: -0.16, 2017: 0.03, 2018: -0.05, 2019: -0.08, 2020: -0.0, 2021: -0.19, 2022: 0.05, 2023: -0.09} years better 4
+Inversion FVG {2010: -0.15, 2011: 0.33, 2012: -0.01, 2013: -0.13, 2014: 0.02, 2015: 0.13, 2016: -0.27, 2017: 0.07, 2018: 0.06, 2019: -0.04, 2020: -0.02, 2021: -0.01, 2022: -0.12, 2023: 0.12} years better 6
+G. costs per setup, SMT trades: gross R and net R
+SMT alone gross $ -24640 net $ -69895 gross R -0.026 median risk pts 9.75
+FVG gross $ -8450 net $ -33810 gross R -0.02 median risk pts 13.5
+Inversion FVG gross $ -8980 net $ -19155 gross R 0.046 median risk pts 8.75
+Order block gross $ 2105 net $ -3290 gross R -0.048 median risk pts 5.5
+Breaker gross $ -26565 net $ -33570 gross R -0.045 median risk pts 10.5
+Silver Bullet gross $ 10280 net $ 2370 gross R 0.014 median risk pts 8.5
