@@ -30,3 +30,20 @@ def compare(x, seed=1, nb=10000, yes=None, no=None):
     null = null/cnt - (T - null)/(N - cnt); p = (1 + (np.abs(null - null.mean()) >= abs(up - null.mean()) - 1e-12).sum())/(nb+1)
     q = np.percentile(B, [2.5, 97.5], axis=0)
     return dict(uplift=up, lo=q[0,0], hi=q[1,0], p=p, smt_R=R[y].mean(), smt_lo=q[0,1], smt_hi=q[1,1], no_R=R[z].mean(), no_lo=q[0,2], no_hi=q[1,2], n_smt=int(y.sum()), n_no=int(z.sum()), win_smt=(x['usd'].values[y] > 0).mean(), win_no=(x['usd'].values[z] > 0).mean(), usd_smt=x['usd'].values[y].sum(), usd_no=x['usd'].values[z].sum(), avg_usd_smt=x['usd'].values[y].mean(), avg_usd_no=x['usd'].values[z].mean(), null_sd=null.std()), null
+
+def holm(p):
+    o = np.argsort(p); m = len(p); a = np.empty(m); r = 0
+    for k, i in enumerate(o): r = max(r, (m-k)*p[i]); a[i] = min(1, r)
+    return a
+def cells(A, B, inst='NQ', seed=1):
+    M = Market(A, B); rows, tr = [], {}
+    for s in range(1, 6):
+        x = filled(M.run(setup=s), inst); x = x[x.state != 0] if s == 1 else x; tr[NAMES[s]] = x
+    tr['Silver Bullet'] = silver_bullet(A, B, inst); nul = {}
+    for k, x in tr.items():
+        r, nul[k] = compare(x, seed); r['setup'] = k; r2, _ = compare(x, seed, 4000, no=(x.state.isin([3, 'AGREE'])).values); r['uplift_vs_agree'], r['p_vs_agree'] = r2['uplift'], r2['p']; rows.append(r)
+    t = pd.DataFrame(rows).set_index('setup'); t['holm'] = holm(t['p'].values); return t, tr, nul, M
+if __name__ == '__main__':
+    A, B = load(); t, tr, nul, M = cells(A, B); ref = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '01-ict-silver-bullet', 'results', 'out_base_trades.csv')); sb = ep1.run(pickle.load(open(f'{D}/days_dev.pkl','rb'))); print('file 01 trades reproduced:', len(sb), len(ref), abs(sb.pts.sum() - ref.pts.sum()) < 1e-6)
+    pd.set_option('display.width', 250, 'display.max_columns', 40); print(t[['n_smt','n_no','win_smt','win_no','smt_R','no_R','uplift','lo','hi','p','holm','uplift_vs_agree','p_vs_agree']].round(4).to_string()); print(t[['smt_lo','smt_hi','no_lo','no_hi','usd_smt','usd_no','avg_usd_smt','avg_usd_no']].round(3).to_string())
+    t.to_csv('results/main.csv'); pickle.dump(dict(trades=tr, null=nul, table=t), open('data/main.pkl', 'wb'))
