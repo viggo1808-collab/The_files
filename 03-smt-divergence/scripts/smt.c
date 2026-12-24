@@ -63,6 +63,24 @@ int scan(int S, const long*off1, const int*m1, const double*o1, const double*h1,
             if(first){ ok=1; lo=c[q]; hi=o[q]; r0=q; r1=i; need=t-1; } } break; }
           break; } }
       if(!ok) continue;
-    }
-  }
+      if(state!=NONE && need<bL) state=NONE+4;                    // the setup started before the extreme: not on this leg
+      double stop=h[b]+p->stopbuf*TICK, ent=p->mid?rtick((lo+hi)/2):lo;
+      long k0=e1[a+t], kend=off1[s+1]; int until=sig+p->expiry; if(until>p->W1) until=p->W1;
+      if(p->delay){ while(k0<kend && m1[k0]<sig+p->delay*p->tf) k0++; until+=0; }
+      long f=-1;
+      if(mkt){ if(k0<kend && m1[k0]<p->W1){ f=k0; ent=o1[k0]; } }
+      else for(long k=k0;k<kend&&m1[k]<until;k++) if(h1[k]>=ent+p->through*TICK){ f=k; break; }
+      double risk=stop-ent; if(risk<=0) continue;
+      double tgt=ent-p->R*risk, ex=0; long xk=-1; int why=-1;      // why: 0 stop, 1 target, 2 time
+      if(f>=0){ for(long k=f;k<kend;k++){ if(m1[k]>=p->X){ex=o1[k];why=2;xk=k;break;} if(h1[k]>=stop){ex=stop;why=0;xk=k;break;} if(k>f&&l1[k]<=tgt){ex=tgt;why=1;xk=k;break;} }
+        if(why<0){ xk=kend-1; ex=c1[xk]; why=2; } }
+      if(nout>=maxout) return -1;
+      double*z=out+(long)NCOL*nout++; double atr=0; int na=0; for(int k=t-49;k<=t;k++) if(k>=0){atr+=h[k]-l[k];na++;} atr/=na;
+      // forward moves from the signal, in the short direction
+      double base=(k0<kend)?o1[k0]:NAN, fw[4]={NAN,NAN,NAN,NAN}; int H[4]={15,30,60,120}; double mx=-1e18; int cur=0;
+      if(k0<kend) for(long k=k0;k<kend&&cur<4;k++){ while(cur<4&&m1[k]>=sig+H[cur]){fw[cur]=base-o1[k];cur++;} if(m1[k]<sig+60&&h1[k]>mx) mx=h1[k]; }
+      double surv=(mx<=h[b])?1:0;
+      double r[NCOL]={s,t,sig,state,key,bL,oi,oj,b,ent,stop,tgt,f>=0?m1[f]:-9999,xk>=0?m1[xk]:-9999,ex,why,risk,f>=0?ent-ex:NAN,mkt,r0,r1,atr,fw[0],fw[1],fw[2],fw[3]};
+      memcpy(z,r,sizeof r); z[18]=surv; (void)mkt;
+    } }
   return nout; }
