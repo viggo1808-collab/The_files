@@ -56,6 +56,12 @@ int scan(int S, const long*off1, const int*m1, const double*o1, const double*h1,
         int pl=-1; for(int k=(b-1<t-n?b-1:t-n);k>=0&&t-k<=p->look;k--) if(nl[k]){pl=k;break;}
         if(pl>=0 && c[t]<l[pl]){ int first=1; for(int k=b;k<t;k++) if(c[k]<l[pl]){first=0;break;}
           if(first) for(int q=b;q>=b-5&&q>=0;q--) if(c[q]>o[q]){ if(o[q]>c[t]){ ok=1; lo=o[q]; hi=c[q]; r0=q; r1=pl; need=t-1; } break; } } }
+      else if(p->setup==5 && b<t){
+        for(int i=b-n-1;i>=0&&t-i<=p->look;i--) if(nh[i]){ if(!(h[b]>h[i])) break; int top=1; for(int k=i+n+1;k<=t;k++) if(h[k]>h[b]){top=0;break;} if(!top) break;
+          int pl=i+1; for(int k=i+2;k<=b;k++) if(l[k]<l[pl]) pl=k;
+          for(int q=pl;q>=i;q--) if(c[q]<o[q]){ if(c[t]<l[q]){ int first=1; for(int k=b;k<t;k++) if(c[k]<l[q]){first=0;break;}
+            if(first){ ok=1; lo=c[q]; hi=o[q]; r0=q; r1=i; need=t-1; } } break; }
+          break; } }
       if(!ok) continue;
     }
   }
