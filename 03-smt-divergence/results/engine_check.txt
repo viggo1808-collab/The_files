@@ -1,0 +1,12 @@
+3475 NQ sessions, 3475 ES, 3475 shared, 8 dropped (different expiry month), 3467 used 2010-06-07 2023-12-15
+SMT alone 518 setups by hand, 525 by engine, sessions that differ: 0 []
+FVG 930 setups by hand, 930 by engine, sessions that differ: 0 []
+Inversion FVG 391 setups by hand, 391 by engine, sessions that differ: 0 []
+Order block 233 setups by hand, 233 by engine, sessions that differ: 0 []
+Breaker 208 setups by hand, 208 by engine, sessions that differ: 0 []
+TOTAL 2280 setups 1817 trades, mismatches 0
+look-ahead SMT alone 290 same
+look-ahead FVG 553 same
+look-ahead Inversion FVG 254 same
+look-ahead Order block 177 same
+look-ahead Breaker 156 same
