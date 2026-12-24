@@ -52,6 +52,10 @@ int scan(int S, const long*off1, const int*m1, const double*o1, const double*h1,
         for(int g=t-14;g<=t-3;g++){ if(g<0||g+1>b) continue; if(!(h[g]<l[g+2] && c[g+1]>o[g+1])) continue;
           if(!(c[t]<h[g])) continue; int first=1; for(int k=g+2;k<t;k++) if(c[k]<h[g]){first=0;break;} if(!first) continue;
           if(!ok || h[g]<lo){ ok=1; lo=h[g]; hi=l[g+2]; r0=g; r1=g+2; need=t-1; } } }
+      else if(p->setup==4 && b<t){
+        int pl=-1; for(int k=(b-1<t-n?b-1:t-n);k>=0&&t-k<=p->look;k--) if(nl[k]){pl=k;break;}
+        if(pl>=0 && c[t]<l[pl]){ int first=1; for(int k=b;k<t;k++) if(c[k]<l[pl]){first=0;break;}
+          if(first) for(int q=b;q>=b-5&&q>=0;q--) if(c[q]>o[q]){ if(o[q]>c[t]){ ok=1; lo=o[q]; hi=c[q]; r0=q; r1=pl; need=t-1; } break; } } }
       if(!ok) continue;
     }
   }
