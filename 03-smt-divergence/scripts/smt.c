@@ -17,3 +17,33 @@ static int islow(const double*l, int i, int n, int N){
   for(int k=1;k<=n;k++) if(l[i-k]<=l[i] || l[i+k]<l[i]) return 0;
   return 1; }
 static double rtick(double x){ return round(x/TICK)*TICK; }
+
+int scan(int S, const long*off1, const int*m1, const double*o1, const double*h1, const double*l1, const double*c1,
+         const long*off, const int*tm, const double*No, const double*Nh, const double*Nl, const double*Nc,
+         const double*Eh, const long*e1, const double*lev /*S x 4: NQ pdh, NQ onh, ES pdh, ES onh*/, const P*p, double*out, int maxout){
+  int nout=0; int n=p->n;
+  static int pi[MAXB], pj[MAXB]; static char nh[MAXB], eh[MAXB], nl[MAXB];
+  for(int s=0;s<S;s++){
+    long a=off[s]; int N=(int)(off[s+1]-a); if(N<30) continue;
+    const double *o=No+a,*h=Nh+a,*l=Nl+a,*c=Nc+a,*E=Eh+a; const int*T=tm+a;
+    for(int i=0;i<N;i++){ nh[i]=ishigh(h,i,n,N); eh[i]=ishigh(E,i,n,N); nl[i]=islow(l,i,n,N); }
+    int np=0;
+    for(int i=0;i<N;i++) if(nh[i]){ int best=-1;
+      for(int d=0;d<=p->tol && best<0;d++){ if(i-d>=0&&eh[i-d]) best=i-d; else if(i+d<N&&eh[i+d]) best=i+d; }
+      if(best>=0){ pi[np]=i; pj[np]=best; np++; } }
+    for(int t=14;t<N;t++){
+      int sig=T[t]+p->tf; if(sig<p->W0 || sig>p->W1) continue;
+      int b=t-11; for(int k=t-10;k<=t;k++) if(h[k]>h[b]) b=k;      // high of the last 12 bars
+      // --- SMT state, known at the close of bar t
+      int state=NONE,bL=-1,oi=-1,oj=-1,key=0; double Mn=0,Me=0; int bN=-1,bE=-1;
+      for(int q=np-1;q>=0;q--){ int i=pi[q],j=pj[q],hi=i>j?i:j, st=hi+n+1; if(st>t) continue; if(t-i>p->look) break;
+        bN=st; bE=st; for(int k=st+1;k<=t;k++){ if(h[k]>h[bN]) bN=k; if(E[k]>E[bE]) bE=k; }
+        Mn=h[bN]; Me=E[bE]; int xN=Mn>h[i], xE=Me>E[j]; if(!xN&&!xE) continue;
+        int lead = xN? bN : bE; if(t-lead<=p->alive){ state = xN&&xE?AGREE:(xN?SMT_N:SMT_E); bL=lead; oi=i; oj=j;
+          const double*L=lev+4*s; const double*X = (state==SMT_E)?E:h; double pd=(state==SMT_E)?L[2]:L[0], on=(state==SMT_E)?L[3]:L[1], M=(state==SMT_E)?Me:Mn;
+          double b0=-1e18,b1=-1e18; for(int k=0;k<st;k++){ if(X[k]>b0) b0=X[k]; if(T[k]>=510&&X[k]>b1) b1=X[k]; }
+          if(pd==pd && M>pd && b0<=pd) key=1; if(on==on && M>on && b1<=on) key=1; }
+        break; }
+    }
+  }
+  return nout; }
