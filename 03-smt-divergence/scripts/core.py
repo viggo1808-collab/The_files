@@ -1,6 +1,12 @@
-"""Loads the development sessions and builds the paired NQ/ES bars."""
-import numpy as np, pandas as pd, pickle, os
-D = os.environ.get('SMT_DAYS', 'data')
+"""Loads the development sessions, builds the paired NQ/ES bars, runs the C engine for both sides."""
+import numpy as np, pandas as pd, pickle, ctypes as C, os
+D = os.environ.get('SMT_DAYS', 'data'); HERE = os.path.dirname(os.path.abspath(__file__))
+COLS = ['s','t','sig','state','key','bL','oi','oj','b','entry','stop','target','t_in','t_out','exit','why','risk','pts','surv','r0','r1','atr','f15','f30','f60','f120']
+STATE = {0:'NONE',1:'SMT_N',2:'SMT_E',3:'AGREE',4:'OFFLEG'}
+NAMES = {1:'SMT alone',2:'FVG',3:'Inversion FVG',4:'Order block',5:'Breaker'}
+class P(C.Structure): _fields_ = [(k, C.c_int) for k in 'tf n tol look alive W0 W1 X expiry mid setup through delay stopbuf'.split()] + [('R', C.c_double)]
+lib = C.CDLL(os.path.join(HERE, 'libsmt.so')); pt = lambda a: a.ctypes.data_as(C.c_void_p)
+BASE = dict(tf=5, n=3, tol=2, look=48, alive=12, W0=510, W1=660, X=960, expiry=60, mid=0, setup=2, through=0, delay=0, stopbuf=1, R=2.0)
 
 def load():
     nq = {d['sess']: d for d in pickle.load(open(f'{D}/days_dev.pkl', 'rb'))}; es = {d['sess']: d for d in pickle.load(open(f'{D}/es_days_dev.pkl', 'rb'))}
@@ -31,3 +37,17 @@ class Market:
             for q in range(4): N[q].append(pa[q][ia]); E[q].append(pb[q][ib])
         r = (np.array(off, np.int64), np.concatenate(tm).astype(np.int32), np.concatenate(e1).astype(np.int64), [np.concatenate(x).astype(float) for x in N], [np.concatenate(x).astype(float) for x in E])
         self.cache[tf] = r; return r
+    def run(self, **kw):
+        q = dict(BASE); q.update(kw); par = P(**q); off, tm, e1, N, E = self.tfb(q['tf']); out = []
+        for side in (-1, 1):
+            f = lambda o, h, l, c: (o, h, l, c) if side < 0 else (-o, -l, -h, -c)
+            o1, h1, l1, c1 = [np.ascontiguousarray(x) for x in f(*[self.p1[k] for k in 'ohlc'])]; No, Nh, Nl, Nc = [np.ascontiguousarray(x) for x in f(*N)]; Eh = np.ascontiguousarray(f(*E)[1])
+            mx = 600000; buf = np.empty((mx, 26)); n = lib.scan(len(self.A), pt(self.off1), pt(self.m1), pt(o1), pt(h1), pt(l1), pt(c1), pt(off), pt(tm), pt(No), pt(Nh), pt(Nl), pt(Nc), pt(Eh), pt(e1), pt(self.lev[side]), C.byref(par), pt(buf), mx)
+            assert n >= 0; d = pd.DataFrame(buf[:n].copy(), columns=COLS); d['dir'] = side
+            if side > 0:
+                for c in ('entry', 'stop', 'target', 'exit'): d[c] = -d[c]
+            out.append(d)
+        d = pd.concat(out, ignore_index=True)
+        for c in ('s','t','sig','state','key','bL','oi','oj','b','why','surv','r0','r1','t_in','t_out'): d[c] = d[c].astype(int)
+        d['sess'] = self.idx[d['s']]; d['setup'] = q['setup']; d['smt'] = d['state'].isin([1, 2]); d['mkt'] = q['setup'] == 1
+        return d.sort_values(['s', 'sig', 'dir'], kind='stable').reset_index(drop=True)
