@@ -48,6 +48,10 @@ int scan(int S, const long*off1, const int*m1, const double*o1, const double*h1,
       double lo=0,hi=0; int r0=-1,r1=-1, need=-1, mkt=0, ok=0;
       if(p->setup==1){ if(state!=NONE && t==bL+n){ ok=1; mkt=1; need=bL; r0=bL; } }
       else if(p->setup==2){ if(t-2>=b && l[t-2]>h[t] && c[t-1]<o[t-1]){ ok=1; lo=h[t]; hi=l[t-2]; r0=t-2; r1=t; need=t-2; } }
+      else if(p->setup==3 && b<t){
+        for(int g=t-14;g<=t-3;g++){ if(g<0||g+1>b) continue; if(!(h[g]<l[g+2] && c[g+1]>o[g+1])) continue;
+          if(!(c[t]<h[g])) continue; int first=1; for(int k=g+2;k<t;k++) if(c[k]<h[g]){first=0;break;} if(!first) continue;
+          if(!ok || h[g]<lo){ ok=1; lo=h[g]; hi=l[g+2]; r0=g; r1=g+2; need=t-1; } } }
       if(!ok) continue;
     }
   }
