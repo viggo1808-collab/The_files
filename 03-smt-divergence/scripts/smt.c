@@ -44,6 +44,11 @@ int scan(int S, const long*off1, const int*m1, const double*o1, const double*h1,
           double b0=-1e18,b1=-1e18; for(int k=0;k<st;k++){ if(X[k]>b0) b0=X[k]; if(T[k]>=510&&X[k]>b1) b1=X[k]; }
           if(pd==pd && M>pd && b0<=pd) key=1; if(on==on && M>on && b1<=on) key=1; }
         break; }
+      // --- setup
+      double lo=0,hi=0; int r0=-1,r1=-1, need=-1, mkt=0, ok=0;
+      if(p->setup==1){ if(state!=NONE && t==bL+n){ ok=1; mkt=1; need=bL; r0=bL; } }
+      else if(p->setup==2){ if(t-2>=b && l[t-2]>h[t] && c[t-1]<o[t-1]){ ok=1; lo=h[t]; hi=l[t-2]; r0=t-2; r1=t; need=t-2; } }
+      if(!ok) continue;
     }
   }
   return nout; }
