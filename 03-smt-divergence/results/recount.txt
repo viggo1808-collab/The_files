@@ -1,0 +1,10 @@
+3475 NQ sessions, 3475 ES, 3475 shared, 8 dropped (different expiry month), 3467 used 2010-06-07 2023-12-15
+SMT alone trades 12180 12180 | dollars -223525.0 -223525.0 | SMT R -0.1563 -0.1563 | without -0.14159 -0.14159 | labels equal True
+FVG trades 16222 16222 | dollars 209865.0 209865.0 | SMT R -0.0674 -0.0674 | without -0.01057 -0.01057 | labels equal True
+Inversion FVG trades 7301 7301 | dollars -8245.0 -8245.0 | SMT R -0.01848 -0.01848 | without -0.02177 -0.02177 | labels equal True
+Order block trades 2846 2846 | dollars -68050.0 -68050.0 | SMT R -0.15995 -0.15995 | without -0.11369 -0.11369 | labels equal True
+Breaker trades 3410 3410 | dollars -106550.0 -106550.0 | SMT R -0.10177 -0.10177 | without -0.0652 -0.0652 | labels equal True
+
+real	0m56.328s
+user	1m50.126s
+sys	0m0.402s
