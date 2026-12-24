@@ -1,4 +1,4 @@
-# 03 · SMT divergence
+# 02 · SMT divergence
 
 SMT divergence: the Nasdaq (NQ) and the S&P 500 (ES) disagree at a swing. One breaks its old high, the other one doesn't. It's taught as a confluence, so it's tested as one: the same setup with SMT against the same setup without it.
 
