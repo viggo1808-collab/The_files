@@ -15,3 +15,18 @@ def silver_bullet(A, B, inst='NQ'):
     tr['state'] = [x[0] for x in st]; tr['level'] = [x[1] for x in st]; tr = tr[tr.state != 'NA'].copy()
     tr['smt'] = tr.state == 'SMT_N'; tr['Rn'] = 0.; usd, pts = ep1.net(tr, inst); tr['usd'] = usd; tr['Rn'] = usd / (tr['risk'] * COST[inst]['pv']); tr['gross'] = tr['pts'] * COST[inst]['pv']
     idx = pd.DatetimeIndex([d['sess'] for d in A]); tr['s'] = idx.get_indexer(tr['sess']); tr['why'] = tr['why'].map({'stop': 0, 'target': 1, 'time': 2, 'eod': 2}); return tr
+
+def compare(x, seed=1, nb=10000, yes=None, no=None):
+    """x: filled trades with columns s, sess, smt, Rn. Returns uplift, day-bootstrap range, label-slide p."""
+    rng = np.random.default_rng(seed); y = x['smt'].values if yes is None else yes; z = ~y if no is None else no
+    R = x['Rn'].values; up = R[y].mean() - R[z].mean(); u, inv = np.unique(x['s'].values, return_inverse=True); D = len(u)
+    s1, n1, s0, n0 = [np.bincount(inv, w, D) for w in (R*y, y*1., R*z, z*1.)]
+    B = np.empty((nb, 3))
+    for b in range(nb):
+        w = np.bincount(rng.integers(0, D, D), minlength=D); a, c = (w@s1)/(w@n1), (w@s0)/(w@n0); B[b] = a - c, a, c
+    yr = x['sess'].dt.year.values; keep = y | z; ys, Rs, yy = y[keep], R[keep], yr[keep]; blocks = [np.nonzero(yy == q)[0] for q in np.unique(yy)]; cnt = ys.sum(); T = Rs.sum(); N = len(Rs); null = np.zeros(nb)
+    for bl in blocks:      # circular slide inside the year, all shifts at once by FFT
+        n = len(bl); f = np.fft.rfft(ys[bl].astype(float), n); g = np.fft.rfft(Rs[bl], n); cc = np.fft.irfft(np.conj(f)*g, n); null += cc[rng.integers(0, n, nb)]
+    null = null/cnt - (T - null)/(N - cnt); p = (1 + (np.abs(null - null.mean()) >= abs(up - null.mean()) - 1e-12).sum())/(nb+1)
+    q = np.percentile(B, [2.5, 97.5], axis=0)
+    return dict(uplift=up, lo=q[0,0], hi=q[1,0], p=p, smt_R=R[y].mean(), smt_lo=q[0,1], smt_hi=q[1,1], no_R=R[z].mean(), no_lo=q[0,2], no_hi=q[1,2], n_smt=int(y.sum()), n_no=int(z.sum()), win_smt=(x['usd'].values[y] > 0).mean(), win_no=(x['usd'].values[z] > 0).mean(), usd_smt=x['usd'].values[y].sum(), usd_no=x['usd'].values[z].sum(), avg_usd_smt=x['usd'].values[y].mean(), avg_usd_no=x['usd'].values[z].mean(), null_sd=null.std()), null
