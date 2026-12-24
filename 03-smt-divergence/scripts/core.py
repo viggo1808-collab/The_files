@@ -1,6 +1,7 @@
-"""Loads the development sessions, builds the paired NQ/ES bars, runs the C engine for both sides."""
+"""Loads the development sessions, builds the paired NQ/ES bars, runs the C engine for both sides, adds costs."""
 import numpy as np, pandas as pd, pickle, ctypes as C, os
 D = os.environ.get('SMT_DAYS', 'data'); HERE = os.path.dirname(os.path.abspath(__file__))
+TICK = 0.25; COST = {'NQ': dict(pv=20., fee=5.), 'MNQ': dict(pv=2., fee=1.5), 'ES': dict(pv=50., fee=5.), 'MES': dict(pv=5., fee=1.5)}
 COLS = ['s','t','sig','state','key','bL','oi','oj','b','entry','stop','target','t_in','t_out','exit','why','risk','pts','surv','r0','r1','atr','f15','f30','f60','f120']
 STATE = {0:'NONE',1:'SMT_N',2:'SMT_E',3:'AGREE',4:'OFFLEG'}
 NAMES = {1:'SMT alone',2:'FVG',3:'Inversion FVG',4:'Order block',5:'Breaker'}
@@ -51,3 +52,21 @@ class Market:
         for c in ('s','t','sig','state','key','bL','oi','oj','b','why','surv','r0','r1','t_in','t_out'): d[c] = d[c].astype(int)
         d['sess'] = self.idx[d['s']]; d['setup'] = q['setup']; d['smt'] = d['state'].isin([1, 2]); d['mkt'] = q['setup'] == 1
         return d.sort_values(['s', 'sig', 'dir'], kind='stable').reset_index(drop=True)
+
+def cost(d, inst='NQ', fee_mult=1, slip=1, slip_limit=0):
+    """net dollars and net R. slip ticks on stops, time exits and market entries; slip_limit on limit fills."""
+    c = COST[inst]; mk = d['mkt'].astype(int) if 'mkt' in d else 0
+    ticks = np.where(d['why'] == 1, slip_limit, slip) + mk * slip + (1 - mk) * slip_limit
+    usd = (d['pts'] - ticks * TICK) * c['pv'] - c['fee'] * fee_mult
+    return usd, usd / (d['risk'] * c['pv'])
+
+def filled(d, inst='NQ', **kw):
+    x = d[d['why'] >= 0].copy(); x['usd'], x['Rn'] = cost(x, inst, **kw); x['gross'] = x['pts'] * COST[inst]['pv']; return x
+
+def one_at_a_time(x):
+    x = x.sort_values(['s', 't_in'], kind='stable')   # by FILL time. Sorting by signal time looks into the future (see results/bug.txt)
+    keep = []; s0, busy = -1, -9999
+    for i, (s, a, b) in enumerate(zip(x['s'].values, x['t_in'].values, x['t_out'].values)):
+        if s != s0: s0, busy = s, -9999
+        if a > busy: keep.append(i); busy = b
+    return x.iloc[keep]
