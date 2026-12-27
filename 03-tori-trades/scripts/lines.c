@@ -48,3 +48,22 @@ int draw(int n, const double *H, const double *L, const double *C, const double 
   }
   return ne;
 }
+/* one trade from minute m0 of bar b0. side +1/-1. returns exit reason: 1 stop 2 close through 3 target 4 end of data. all prices in side*price */
+static int run(int n, const int *st, const int *en, const double *o, const double *h, const double *l, const double *C, const double *atr, const double *safe, int side, int b0, int m0, double entry, double stop, double lv, double ls, double buf, int trail, double target, double hard, int *xb, int *xm, double *xp) {
+  int w = side > 0 ? 1 : 0; /* safety line of a long is a rising line: world 1, value = -price */
+  double S = stop, V = lv; /* V: line price*side at bar b */
+  for (int b = b0; b < n; b++) {
+    for (int m = b == b0 ? m0 : st[b]; m < en[b]; m++) {
+      double lo = side > 0 ? l[m] : -h[m], hi = side > 0 ? h[m] : -l[m], op = side*o[m];
+      if (trail != 2) { if (m > m0 && op <= S) { *xb = b; *xm = m; *xp = op; return 1; } if (lo <= S) { *xb = b; *xm = m; *xp = S; return 1; } }
+      if (target > 0 && m > m0 && op >= target) { *xb = b; *xm = m; *xp = op; return 3; } if (target > 0 && hi >= target) { *xb = b; *xm = m; *xp = target; return 3; }
+    }
+    double cl = side*C[b];
+    if (trail == 2 || hard > 0) { double lim = V; if (cl < lim) { if (b + 1 >= n) break; *xb = b + 1; *xm = st[b+1]; *xp = side*o[st[b+1]]; return 2; } }
+    V += ls; /* the line on the next bar */
+    if (hard > 0) { double q = safe[(b*2 + w)*4]; if (trail == 0 && !isnan(q) && -q > V && -q < cl) { V = -q; ls = -safe[(b*2 + w)*4 + 1]; } if (V - hard > S) S = V - hard; }
+    else { double cand = V < cl ? V : -INFINITY; if (trail != 1) { double q = safe[(b*2 + w)*4]; if (!isnan(q)) { double g = -q; if (g > cand && g < cl) { cand = g; if (trail == 2 || g > V) { V = g; ls = -safe[(b*2 + w)*4 + 1]; } } } }
+      if (trail != 2) { double ns = cand - buf*atr[b]; if (ns > S) S = ns; } }
+  }
+  *xb = n - 1; *xm = en[n-1] - 1; *xp = side*C[n-1]; return 4;
+}
