@@ -1,0 +1,6 @@
+nq 3-touch break: recount 208 trades, avg -114.67, total -23851, won 0.3029 | main 208 trades, avg -114.67, total -23851, won 0.3029
+nq 2-touch break: recount 380 trades, avg -62.24, total -23653, won 0.3368 | main 380 trades, avg -62.24, total -23653, won 0.3368
+nq Bounce: recount 1852 trades, avg -84.54, total -156571, won 0.2057 | main 1853 trades, avg -84.29, total -156191, won 0.2062
+es 3-touch break: recount 219 trades, avg -180.54, total -39539, won 0.2420 | main 219 trades, avg -180.54, total -39539, won 0.2420
+es 2-touch break: recount 384 trades, avg -144.44, total -55464, won 0.2969 | main 384 trades, avg -144.44, total -55464, won 0.2969
+es Bounce: recount 1759 trades, avg -64.31, total -113127, won 0.2064 | main 1759 trades, avg -64.31, total -113127, won 0.2064
