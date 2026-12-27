@@ -8,6 +8,7 @@ Every file takes a trading strategy that's sold as "guaranteed", writes its rule
 | --- | --- | --- | --- | --- |
 | [01](01-ict-silver-bullet) | ICT Silver Bullet | NQ futures, 2010–2023 | −$21,970 per contract, 2,967 trades | No edge |
 | [02](02-smt-divergence) | SMT divergence, on six setups | NQ futures with ES, 2010–2023 | Five of six setups got worse with SMT, all within luck | No edge |
+| [03](03-tori-trades) | Tori Trades trendlines, three setups | NQ and ES futures, 2010–2023 | Main setup: −$115 a trade over 208 trades. All six tests lose | No edge |
 
 ## Rules for every file
 
