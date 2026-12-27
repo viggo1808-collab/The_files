@@ -15,6 +15,12 @@ int draw(int n, const double *H, const double *L, const double *C, const double 
     for (int i = 0; i < n; i++) { u[i] = w ? -L[i] : H[i]; c[i] = w ? -C[i] : C[i]; }
     for (int t = 0; t < n; t++) {
       double *sf = safe + (t*2 + w)*4; sf[0] = sf[1] = sf[2] = sf[3] = NAN; if (isnan(atr[t])) continue;
+      /* intrabar events use lines known before this bar */
+      if (type == 1 || type == 2) { int b = -1;
+        for (int i = 0; i < nx; i++) { Line *l = X + i; if (l->used || l->n < mmin || l->n > mmax || t - l->A < week) continue; double v = at(l, t);
+          if (type == 1 ? (u[t] > v && c[t-1] <= v) : (u[t] >= v && c[t-1] < v)) if (b < 0 || v < at(X + b, t)) b = i; }
+        if (b >= 0) { Line r = X[b]; if (ne < cap) { double *e = ev + 8*ne++; e[0] = t; e[1] = w; e[2] = type; e[3] = r.n; e[4] = r.A; e[5] = r.B; e[6] = at(&r, t); e[7] = r.s; }
+          for (int i = 0; i < nx; i++) if (shares(&r, X + i) >= 2) X[i].used = 1; } }
       /* closed bar: breaks, pokes, age */
       int b = -1; static Line br[4096]; int nb = 0;
       for (int i = 0; i < nx; i++) { Line *l = X + i; double v = at(l, t); l->alive = 1;
