@@ -102,3 +102,10 @@ def engine(M, setup, k=3, week=30, buf=.25, maxd=3.):
             if q is not None: todo = (side, -q[0], -q[1], -q[0] - buf*a[t], t)
         prev = now
     return pd.DataFrame(T, columns=['t', 'side', 'm0', 'entry', 'stop', 'm1', 'exit', 'why'])
+if __name__ == '__main__':
+    for inst in ('nq', 'es'):
+        M = Mkt(inst); M.raw = True
+        for nm, kw in SETUPS.items():
+            y = engine(M, nm); x = M.trades(**kw); x = x[x.why != 4]; j = x.merge(y, on=['t', 'side', 'm0'], suffixes=('', '_2'), how='outer', indicator=True); b = j[j._merge == 'both']
+            same = (np.abs(b.entry - b.entry_2) < 1e-6) & (np.abs(b.stop - b.stop_2) < 1e-6) & (b.m1 == b.m1_2) & (np.abs(b.exit - b.exit_2) < 1e-6)
+            print(f"{inst} {nm}: C engine {len(x)}, Python engine {len(y)}, matched {len(b)}, identical {int(same.sum())}, only C {(j._merge == 'left_only').sum()}, only Python {(j._merge == 'right_only').sum()}", flush=True)

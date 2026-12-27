@@ -1,0 +1,6 @@
+nq 3-touch break: C engine 208, Python engine 208, matched 208, identical 208, only C 0, only Python 0
+nq 2-touch break: C engine 381, Python engine 381, matched 381, identical 381, only C 0, only Python 0
+nq Bounce: C engine 1852, Python engine 1852, matched 1852, identical 1852, only C 0, only Python 0
+es 3-touch break: C engine 219, Python engine 219, matched 219, identical 219, only C 0, only Python 0
+es 2-touch break: C engine 384, Python engine 384, matched 384, identical 384, only C 0, only Python 0
+es Bounce: C engine 1759, Python engine 1759, matched 1759, identical 1759, only C 0, only Python 0
