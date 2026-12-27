@@ -32,3 +32,4 @@ def stat(x):
     if not len(x): return dict(n=0)
     w = x.usd[x.usd > 0]; l = x.usd[x.usd <= 0]; lo, hi = boot(x.usd, 4000); eq = x.usd.cumsum(); return dict(n=len(x), per_year=len(x)/13.5, avg=x.usd.mean(), lo=lo, hi=hi, win=(x.usd > 0).mean(), avg_win=w.mean(), avg_loss=l.mean(), total=x.usd.sum(), gross=x.gross.mean(), dd=(eq.cummax().clip(lower=0) - eq).max(), days=np.median(x.bars)/6, long=(x.side > 0).mean(), size=x.mic.median())
 SETUPS = {'3-touch break': dict(mmin=3), '2-touch break': dict(mmin=2, mmax=2), 'Bounce': dict(mmin=2, type=2)}
+FIRST_BOUNCE = dict(mmin=2, type=2, trail=1)   # stop follows only the line it started on, see RULES_FIX.md
