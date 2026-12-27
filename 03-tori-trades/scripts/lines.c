@@ -15,6 +15,14 @@ int draw(int n, const double *H, const double *L, const double *C, const double 
     for (int i = 0; i < n; i++) { u[i] = w ? -L[i] : H[i]; c[i] = w ? -C[i] : C[i]; }
     for (int t = 0; t < n; t++) {
       double *sf = safe + (t*2 + w)*4; sf[0] = sf[1] = sf[2] = sf[3] = NAN; if (isnan(atr[t])) continue;
+      /* closed bar: breaks, pokes, age */
+      int b = -1; static Line br[4096]; int nb = 0;
+      for (int i = 0; i < nx; i++) { Line *l = X + i; double v = at(l, t); l->alive = 1;
+        if (c[t] > v) { l->alive = 0; if (type == 0 && !l->used && l->n >= mmin && l->n <= mmax && t + 1 - l->A >= week && nb < 4096) { br[nb] = *l; if (b < 0 || l->n > br[b].n || (l->n == br[b].n && l->A < br[b].A)) b = nb; nb++; } }
+        else if (u[t] > v + tol*atr[t] || t + 1 - l->A > look) l->alive = 0; }
+      if (b >= 0) { Line r = br[b]; if (ne < cap) { double *e = ev + 8*ne++; e[0] = t; e[1] = w; e[2] = 0; e[3] = r.n; e[4] = r.A; e[5] = r.B; e[6] = at(&r, t); e[7] = r.s; }
+        for (int j = 0; j < nb; j++) for (int i = 0; i < nx; i++) if (X[i].alive && shares(br + j, X + i) >= 2) X[i].used = 1; }
+      int m = 0; for (int i = 0; i < nx; i++) if (X[i].alive) X[m++] = X[i]; nx = m;
       /* a new swing is known k bars later */
       int p = t - k; if (p >= k) { int ok = 1; for (int j = 1; j <= k && ok; j++) if (!(u[p] > u[p-j]) || !(u[p] >= u[p+j])) ok = 0;
         if (ok && !isnan(atr[p])) {
