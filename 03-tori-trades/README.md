@@ -27,3 +27,25 @@ RULES.md comes from her own posts and videos plus the playbook in her name on Tr
 7. scripts/grid.py: 1,458 versions on both markets
 8. scripts/rest.py: years, long and short, 1-hour and daily bars, the $100K challenge
 9. scripts/extra.py: added after the plan. The 1,458 versions on reshuffled charts, and charts with a real trend planted in them
+
+## Headline results (results/)
+| Setup | Market | Trades | Winners | Average trade, 95% range | Random entries at least as good | Reshuffled charts at least as good |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3-touch break (main test) | NQ | 208 | 30% | −$115 (−$240 to +$24) | 65% | 86% |
+| 3-touch break | ES | 219 | 24% | −$181 (−$303 to −$46) | 72% | 95% |
+| 2-touch break | NQ | 380 | 34% | −$62 (−$163 to +$44) | 51% | 82% |
+| 2-touch break | ES | 384 | 30% | −$144 (−$243 to −$36) | 60% | 93% |
+| Bounce | NQ | 1,853 | 21% | −$84 (−$146 to −$19) | 99.9% | 89% |
+| Bounce | ES | 1,759 | 21% | −$64 (−$133 to +$8) | 51% | 49% |
+
+RULES.md asks for four things before calling it an edge. The main test passes none of them: no edge.
+
+- Without fees and slippage, five of the six still lose. The ES bounce makes $14 a trade.
+- The real NQ chart had 659 broken lines with three or more touches. Charts made of the same bars in random order had 642 on average.
+- 1,458 versions: 590 make money on NQ, 103 on ES, 60 on both. On reshuffled NQ charts, 587 make money on average.
+- $100K challenge (+$10,000, then +$5,000, out at −$10,000 or −$5,000 in a day): 74 bought, 7 passed, 61 failed, 6 still open when the data ends.
+- The code does find a trend when one is there: with one planted in reshuffled charts, the main setup makes $596 a trade.
+- A year like hers comes up about 13 times in 100,000 when 13 trades are drawn at random from the NQ list. That says how rare such a year is for these rules. It says nothing about whether her numbers are true.
+
+## What this does not show
+She draws and rates lines by eye and skips trades. This is the written version, not her. She mostly trades platinum and has traded crude oil, and neither is tested here.
