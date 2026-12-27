@@ -1,0 +1,10 @@
+nq planted push of 0.0 ATR a bar: 3-touch break avg [-74, -9, -54, -49, -32, -29]
+nq planted push of 0.05 ATR a bar: 3-touch break avg [-133, -63, 105, 197, 96, -1]
+nq planted push of 0.1 ATR a bar: 3-touch break avg [419, 75, 258, 272, 70, 268]
+nq planted push of 0.15 ATR a bar: 3-touch break avg [625, 441, 559, 359, 670, 920]
+es planted push of 0.0 ATR a bar: 3-touch break avg [-101, 109, -109, -111, -77, -209]
+es planted push of 0.05 ATR a bar: 3-touch break avg [1, 46, -75, -100, -71, 1]
+es planted push of 0.1 ATR a bar: 3-touch break avg [264, 278, 88, 102, -25, 281]
+es planted push of 0.15 ATR a bar: 3-touch break avg [332, 665, 438, 468, 510, 496]
+nq versions above zero, real 590 fake charts [241, 283, 406, 499, 533, 562, 673, 711, 766, 921] mean 587.225 share of fakes with at least as many 0.45 | best t real 2.19 fake mean 2.1 share 0.35 | t>2 real 5 fake 4.825
+es versions above zero, real 103 fake charts [113, 229, 338, 468, 517, 547, 613, 636, 668, 807] mean 530.125 share of fakes with at least as many 1.0 | best t real 1.22 fake mean 1.96 share 0.95 | t>2 real 0 fake 2.125
