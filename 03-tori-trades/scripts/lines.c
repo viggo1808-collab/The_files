@@ -7,3 +7,27 @@
 typedef struct { int A, B, n, used, alive, T[MT]; double u0, s; } Line;
 static inline double at(const Line *l, int t) { return l->u0 + l->s*(t - l->A); }
 static int shares(const Line *a, const Line *b) { int k = 0; for (int i = 0; i < a->n; i++) for (int j = 0; j < b->n; j++) k += a->T[i] == b->T[j]; return k; }
+/* ev: rows of 8 = bar, world, type (0 close break, 1 intrabar break, 2 bounce), touches, A, B, line value, slope.  safe: per bar and world: value at t+1, slope, A, B (nan if none) */
+int draw(int n, const double *H, const double *L, const double *C, const double *atr, int k, double tol, int gap, int week, int look, int mmin, int mmax, int type, double *ev, int cap, double *safe) {
+  int ne = 0;
+  for (int w = 0; w < 2; w++) {
+    double *u = malloc(n*sizeof(double)), *c = malloc(n*sizeof(double)); int *sw = malloc(n*sizeof(int)), ns = 0; Line *X = malloc(200000*sizeof(Line)); int nx = 0;
+    for (int i = 0; i < n; i++) { u[i] = w ? -L[i] : H[i]; c[i] = w ? -C[i] : C[i]; }
+    for (int t = 0; t < n; t++) {
+      double *sf = safe + (t*2 + w)*4; sf[0] = sf[1] = sf[2] = sf[3] = NAN; if (isnan(atr[t])) continue;
+      /* a new swing is known k bars later */
+      int p = t - k; if (p >= k) { int ok = 1; for (int j = 1; j <= k && ok; j++) if (!(u[p] > u[p-j]) || !(u[p] >= u[p+j])) ok = 0;
+        if (ok && !isnan(atr[p])) {
+          for (int i = 0; i < nx; i++) { Line *l = X + i; if (p - l->T[l->n-1] >= gap && fabs(u[p] - at(l, p)) <= tol*atr[p] && l->n < MT) l->T[l->n++] = p; }
+          for (int q = ns - 1; q >= 0; q--) { int A = sw[q]; if (t + 1 - A > look) break; if (p - A < gap || !(u[A] > u[p])) continue;
+            Line l; l.A = A; l.B = p; l.u0 = u[A]; l.s = (u[p] - u[A])/(p - A); l.used = 0; l.alive = 1; int good = 1;
+            for (int j = A + 1; j <= t && good; j++) { double v = at(&l, j); if (j != p && (c[j] > v || u[j] > v + tol*atr[j])) good = 0; else if (j == p && c[j] > v) good = 0; }
+            if (!good) continue; l.n = 1; l.T[0] = A;
+            for (int r = q + 1; r < ns; r++) { int j = sw[r]; if (j - l.T[l.n-1] >= gap && p - j >= gap && fabs(u[j] - at(&l, j)) <= tol*atr[j] && l.n < MT - 1) l.T[l.n++] = j; }
+            l.T[l.n++] = p; X[nx++] = l; }
+          sw[ns++] = p; } }
+    }
+    free(u); free(c); free(sw); free(X);
+  }
+  return ne;
+}
