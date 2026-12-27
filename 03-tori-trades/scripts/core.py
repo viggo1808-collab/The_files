@@ -20,3 +20,9 @@ class Mkt:
         e, sf = s.draw(**kw); e = np.ascontiguousarray(e if ev is None else ev); out = np.zeros((len(e) + 1, 14))
         n = lib.trade(s.n, s.b['st'], s.b['en'], s.o, s.h, s.l, s.O, s.C, s.a, e, len(e), sf, confirm, maxd, buf, trail, tgt, TICK, out, all, hard)
         return s.money(pd.DataFrame(out[:n], columns=COLS))
+    def money(s, x, fee=1., slip=1.):
+        q = SPEC[s.inst]; x = x.copy(); 
+        for c in ('t', 'side', 'touches', 'A', 'B', 'b0', 'm0', 'b1', 'm1', 'why'): x[c] = x[c].astype(int)
+        cr = np.r_[0, np.cumsum(s.b['roll'])]; x['rolls'] = cr[x.b1 + 1] - cr[x.b0 + 1]; x['pts'] = x.side*(x.exit - x.entry); x['mic'] = np.floor(RISK/(x.risk*q['mpv']) + 1e-9); big = x.mic//10; sm = x.mic % 10
+        fees = big*FEE + sm*MFEE; ex = np.select([x.why == 1, x.why == 3], [2., 0.], 1.)*TICK*slip; x['usd'] = (x.pts - ex - (slip - 1)*TICK)*q['mpv']*x.mic - fees*fee - x.rolls*(fees*fee + 2*TICK*slip*q['mpv']*x.mic); x['gross'] = (x.pts + TICK)*q['mpv']*x.mic
+        x['R'] = x.usd/RISK; x['year'] = pd.DatetimeIndex(s.b['t'][x.b0]).year; x['sess'] = s.b['sess'][x.b1]; x['bars'] = x.b1 - x.b0 + 1; return (x if s.raw else x[x.mic > 0]).reset_index(drop=True)
