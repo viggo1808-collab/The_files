@@ -67,3 +67,17 @@ static int run(int n, const int *st, const int *en, const double *o, const doubl
   }
   *xb = n - 1; *xm = en[n-1] - 1; *xp = side*C[n-1]; return 4;
 }
+/* out rows of 14: signal bar, side, touches, A, B, entry bar, entry minute, entry, stop, risk, exit bar, exit minute, exit, why */
+int trade(int n, const int *st, const int *en, const double *o, const double *h, const double *l, const double *O, const double *C, const double *atr, const double *ev, int ne, const double *safe, int confirm, double maxd, double buf, int trail, double tgt, double tick, double *out, int all, double hardm) {
+  int no = 0, busy = -1;
+  for (int i = 0; i < ne; i++) { const double *e = ev + 8*i; int t = (int)e[0], w = (int)e[1], ty = (int)e[2], side, b0, m0; double entry, stop, lv, ls, hard = 0;
+    if (ty == 2) { side = w ? 1 : -1; b0 = t; if (t < 1) continue; m0 = -1; double P = w ? -e[6] : e[6]; /* real price */
+      for (int m = st[t]; m < en[t]; m++) if (side > 0 ? l[m] <= P : h[m] >= P) { m0 = m; break; } if (m0 < 0) continue;
+      double f = side > 0 ? fmin(o[m0], P) : fmax(o[m0], P); entry = side*f + tick; lv = side*P; ls = -e[7]; hard = 1.0*atr[t-1]; stop = lv - hard; if (entry <= stop) continue; }
+    else { side = w ? -1 : 1; int s = t; if (ty == 1) { s = t - 1; b0 = t; double P = w ? -e[6] : e[6]; m0 = -1; for (int m = st[t]; m < en[t]; m++) if (side > 0 ? h[m] > P : l[m] < P) { m0 = m; break; } if (m0 < 0) continue; double f = side > 0 ? fmax(o[m0], P) : fmin(o[m0], P); entry = side*f + tick; }
+      else { if (confirm) { if (t + 1 >= n || !(side*C[t+1] > side*C[t])) continue; s = t + 1; } b0 = s + 1; if (b0 >= n) continue; m0 = st[b0]; entry = side*o[m0] + tick; }
+      const double *q = safe + (s*2 + (side > 0 ? 1 : 0))*4; if (isnan(q[0])) continue; lv = -q[0]; ls = -q[1]; if (hardm > 0) hard = hardm*atr[s]; stop = hardm > 0 ? lv - hard : lv - buf*atr[s]; if (entry <= stop || entry - stop > maxd*atr[s]) continue; }
+    if (!all && m0 <= busy) continue; int xb, xm; double xp; int why = run(n, st, en, o, h, l, C, atr, safe, side, b0, m0, entry, stop, lv, ls, buf, trail, tgt > 0 ? entry + tgt*(entry - stop) : 0, hard, &xb, &xm, &xp);
+    double *r = out + 14*no++; r[0] = t; r[1] = side; r[2] = e[3]; r[3] = e[4]; r[4] = e[5]; r[5] = b0; r[6] = m0; r[7] = side*entry; r[8] = side*stop; r[9] = entry - stop; r[10] = xb; r[11] = xm; r[12] = side*xp; r[13] = why; busy = xm; }
+  return no;
+}
