@@ -12,3 +12,12 @@ def challenge(s, p, i, T1=10000, T2=5000, DD=10000, DAY=5000):
             if eq >= T and nd >= 4: break
         while i < N and s[i] == day: i += 1
     return 1, i, 2
+def rates(s, p):
+    first = np.r_[0, np.nonzero(np.diff(s))[0]+1]; q = [challenge(s, p, i) for i in first]; r = np.array([a for a, _, _ in q]); done = r != 0
+    i = 0; b = w = l = 0; life = []
+    while i < len(s):
+        a, j, _ = challenge(s, p, i); b += 1; w += a == 1; l += a == -1
+        if a: life.append(s[j-1]-s[i]+1)
+        while j < len(s) and s[j] == s[j-1]: j += 1
+        i = j
+    return dict(pass_rate=(r[done] == 1).mean() if done.any() else np.nan, starts=int(done.sum()), unfinished=int((~done).sum()), bought=b, passed=w, blown=l, sessions=float(np.median(life)) if life else np.nan)
