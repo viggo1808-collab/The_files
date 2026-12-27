@@ -32,3 +32,10 @@ if __name__ == '__main__':
         for nm in list(SETUPS)[:2]:
             u = keep[(i, nm)].usd.values; al = -u[u <= 0].mean(); s = g.choice(u, (1000000, 14)); w = (s > 0).sum(1); t = s.sum(1)/al; c = np.array([((v > 0).sum(), v.sum()/al) for v in np.lib.stride_tricks.sliding_window_view(u, 14)])
             print(f'{i} {nm}: win {np.mean(u > 0):.3f}; 11+ winners of 14: {np.mean(w >= 11):.6f}; +18.9 losers: {np.mean(t >= 18.9):.6f}; both {np.mean((w >= 11) & (t >= 18.9)):.7f}; profitable 14s {np.mean(t > 0):.3f}; best real run of 14: {int(c[:, 0].max())} winners, {c[:, 1].max():.1f} losers')
+    print('\nOTHER BARS'); R = []
+    for i in MK:
+        for tf in ('1h', '1d'):
+            Z = Mkt(i, tf)
+            for nm, kw in SETUPS.items(): x = Z.trades(**kw); R.append(dict(market=i, bars=tf, setup=nm, **stat(x)))
+            print(i, tf, 'done', flush=True)
+    R = pd.DataFrame(R).drop(columns='days'); print(R.round(2).to_string(index=False)); R.to_csv('results/other_bars.csv', index=False)
