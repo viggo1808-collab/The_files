@@ -39,3 +39,14 @@ if __name__ == '__main__':
             for nm, kw in SETUPS.items(): x = Z.trades(**kw); R.append(dict(market=i, bars=tf, setup=nm, **stat(x)))
             print(i, tf, 'done', flush=True)
     R = pd.DataFrame(R).drop(columns='days'); print(R.round(2).to_string(index=False)); R.to_csv('results/other_bars.csv', index=False)
+    print('\nPROP ACCOUNT, 100K, 1% risk'); P = []
+    for i, M in MK.items():
+        for nm in SETUPS:
+            ss = np.unique(M.b['sess']); x = keep[(i, nm)]; r = rates(np.searchsorted(ss, x.sess.values), x.usd.values); f = every_bar(M, nm); f = f.sort_values('m0'); s, p, m0, m1 = np.searchsorted(ss, f.sess.values), f.usd.values, f.m0.values, f.m1.values; g = np.random.default_rng(5); q = []; pr = min(.9, len(x)/M.n*1.0)
+            for _ in range(200):
+                busy = -1; ks = []
+                for k in np.nonzero(g.random(len(p)) < pr)[0]:
+                    if m0[k] > busy: ks.append(k); busy = m1[k]
+                z = rates(s[ks], p[ks]); q.append((z['pass_rate'], z['starts']))
+            q = np.array(q); P.append(dict(market=i, setup=nm, **r, random_entry_pass=np.nansum(q[:, 0]*q[:, 1])/q[:, 1].sum()))
+    P = pd.DataFrame(P); print(P.round(3).to_string(index=False)); P.to_csv('results/prop.csv', index=False)
