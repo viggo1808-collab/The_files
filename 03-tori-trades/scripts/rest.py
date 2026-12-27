@@ -21,3 +21,14 @@ def rates(s, p):
         while j < len(s) and s[j] == s[j-1]: j += 1
         i = j
     return dict(pass_rate=(r[done] == 1).mean() if done.any() else np.nan, starts=int(done.sum()), unfinished=int((~done).sum()), bought=b, passed=w, blown=l, sessions=float(np.median(life)) if life else np.nan)
+if __name__ == '__main__':
+    pd.set_option('display.width', 250, 'display.max_columns', 40); keep, luck = pickle.load(open('data/main.pkl', 'rb')); MK = {i: Mkt(i) for i in ('nq', 'es')}
+    for i, M in MK.items():
+        for nm in SETUPS:
+            x = keep[(i, nm)]; y = x.groupby('year').usd.agg(['size', 'mean', 'sum']).round(0)
+            print(f'\n{i} {nm}: years up {(y["sum"] > 0).sum()} of {len(y)}; long {x.usd[x.side > 0].mean():.0f} ({(x.side > 0).sum()}), short {x.usd[x.side < 0].mean():.0f} ({(x.side < 0).sum()})'); print(y.T.to_string())
+    print('\nHER 14 TRADES. Hers: 10 of 13 closed trades won (76.9%), +302K with an average loser of 16K = +18.9 average losers'); g = np.random.default_rng(3)
+    for i in MK:
+        for nm in list(SETUPS)[:2]:
+            u = keep[(i, nm)].usd.values; al = -u[u <= 0].mean(); s = g.choice(u, (1000000, 14)); w = (s > 0).sum(1); t = s.sum(1)/al; c = np.array([((v > 0).sum(), v.sum()/al) for v in np.lib.stride_tricks.sliding_window_view(u, 14)])
+            print(f'{i} {nm}: win {np.mean(u > 0):.3f}; 11+ winners of 14: {np.mean(w >= 11):.6f}; +18.9 losers: {np.mean(t >= 18.9):.6f}; both {np.mean((w >= 11) & (t >= 18.9)):.7f}; profitable 14s {np.mean(t > 0):.3f}; best real run of 14: {int(c[:, 0].max())} winners, {c[:, 1].max():.1f} losers')
