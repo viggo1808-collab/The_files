@@ -40,6 +40,9 @@ int draw(int n, const double *H, const double *L, const double *C, const double 
             for (int r = q + 1; r < ns; r++) { int j = sw[r]; if (j - l.T[l.n-1] >= gap && p - j >= gap && fabs(u[j] - at(&l, j)) <= tol*atr[j] && l.n < MT - 1) l.T[l.n++] = j; }
             l.T[l.n++] = p; X[nx++] = l; }
           sw[ns++] = p; } }
+      /* closest valid line for the next bar */
+      int z = -1; for (int i = 0; i < nx; i++) { double v = at(X + i, t + 1); if (v > c[t] && (z < 0 || v < at(X + z, t + 1))) z = i; }
+      if (z >= 0) { sf[0] = at(X + z, t + 1); sf[1] = X[z].s; sf[2] = X[z].A; sf[3] = X[z].B; }
     }
     free(u); free(c); free(sw); free(X);
   }
