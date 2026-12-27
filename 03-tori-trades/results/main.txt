@@ -1,0 +1,23 @@
+nq 3-touch break random entries: -65.9 avg per trade, 207 trades a round, share at least as good as hers 0.6545
+nq 2-touch break random entries: -58.1 avg per trade, 375 trades a round, share at least as good as hers 0.5105
+nq Bounce random entries: -35.9 avg per trade, 1508 trades a round, share at least as good as hers 0.9985
+nq 3-touch break reshuffled charts: -9.3 avg per trade, 198 trades a chart, share at least as good 0.855
+nq 2-touch break reshuffled charts: -8.9 avg per trade, 376 trades a chart, share at least as good 0.82
+nq Bounce reshuffled charts: -33.5 avg per trade, 1770 trades a chart, share at least as good 0.89
+nq broken lines with 3+ touches: real chart 659 reshuffled 642.3 [596.825 688.025]
+es 3-touch break random entries: -113.2 avg per trade, 216 trades a round, share at least as good as hers 0.7185
+es 2-touch break random entries: -120.2 avg per trade, 386 trades a round, share at least as good as hers 0.6035
+es Bounce random entries: -63.8 avg per trade, 1477 trades a round, share at least as good as hers 0.508
+es 3-touch break reshuffled charts: -40.0 avg per trade, 195 trades a chart, share at least as good 0.95
+es 2-touch break reshuffled charts: -41.5 avg per trade, 373 trades a chart, share at least as good 0.925
+es Bounce reshuffled charts: -63.6 avg per trade, 1743 trades a chart, share at least as good 0.485
+es broken lines with 3+ touches: real chart 646 reshuffled 629.3 [583.95 679.1 ]
+market                 setup    n  per_year      avg       lo       hi   win   avg_win  avg_loss       total    gross         dd  days  long  size
+    nq         3-touch break  208    15.407 -114.668 -240.317   23.947 0.303  1055.048  -622.890  -23850.966  -89.502  31158.996 1.333 0.486   8.5
+    nq         2-touch break  380    28.148  -62.244 -162.959   43.812 0.337  1021.831  -612.885  -23652.572  -37.187  35813.160 1.667 0.505   8.0
+    nq                Bounce 1853   137.259  -84.291 -145.759  -18.949 0.206  1627.200  -528.743 -156190.692  -43.573 166974.841 0.333 0.617  20.0
+    nq Bounce, first version  398    29.481 1041.479 -283.904 3578.868 0.176  8471.203  -544.132  414508.804 1111.155  91234.694 0.333 0.623  35.0
+    es         3-touch break  219    16.222 -180.541 -303.312  -45.507 0.242  1173.927  -612.992  -39538.565 -130.286  43928.644 1.333 0.521   8.0
+    es         2-touch break  384    28.444 -144.439 -242.773  -36.262 0.297  1027.001  -639.047  -55464.441  -96.698  62738.644 1.500 0.471   8.0
+    es                Bounce 1759   130.296  -64.313 -133.326    7.556 0.206  1821.138  -554.585 -113127.414   13.789 156323.627 0.333 0.629  20.0
+    es Bounce, first version  156    11.556 2011.294 -199.916 6247.083 0.199 12224.044  -521.468  313761.903 2122.257  17168.808 0.333 0.558  24.0
