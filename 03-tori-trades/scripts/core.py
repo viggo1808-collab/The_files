@@ -26,3 +26,9 @@ class Mkt:
         cr = np.r_[0, np.cumsum(s.b['roll'])]; x['rolls'] = cr[x.b1 + 1] - cr[x.b0 + 1]; x['pts'] = x.side*(x.exit - x.entry); x['mic'] = np.floor(RISK/(x.risk*q['mpv']) + 1e-9); big = x.mic//10; sm = x.mic % 10
         fees = big*FEE + sm*MFEE; ex = np.select([x.why == 1, x.why == 3], [2., 0.], 1.)*TICK*slip; x['usd'] = (x.pts - ex - (slip - 1)*TICK)*q['mpv']*x.mic - fees*fee - x.rolls*(fees*fee + 2*TICK*slip*q['mpv']*x.mic); x['gross'] = (x.pts + TICK)*q['mpv']*x.mic
         x['R'] = x.usd/RISK; x['year'] = pd.DatetimeIndex(s.b['t'][x.b0]).year; x['sess'] = s.b['sess'][x.b1]; x['bars'] = x.b1 - x.b0 + 1; return (x if s.raw else x[x.mic > 0]).reset_index(drop=True)
+def boot(r, n=10000, seed=1):
+    r = np.asarray(r); g = np.random.default_rng(seed); return np.percentile([g.choice(r, len(r)).mean() for _ in range(n)], [2.5, 97.5]) if len(r) > 1 else [np.nan]*2
+def stat(x):
+    if not len(x): return dict(n=0)
+    w = x.usd[x.usd > 0]; l = x.usd[x.usd <= 0]; lo, hi = boot(x.usd, 4000); eq = x.usd.cumsum(); return dict(n=len(x), per_year=len(x)/13.5, avg=x.usd.mean(), lo=lo, hi=hi, win=(x.usd > 0).mean(), avg_win=w.mean(), avg_loss=l.mean(), total=x.usd.sum(), gross=x.gross.mean(), dd=(eq.cummax().clip(lower=0) - eq).max(), days=np.median(x.bars)/6, long=(x.side > 0).mean(), size=x.mic.median())
+SETUPS = {'3-touch break': dict(mmin=3), '2-touch break': dict(mmin=2, mmax=2), 'Bounce': dict(mmin=2, type=2)}
