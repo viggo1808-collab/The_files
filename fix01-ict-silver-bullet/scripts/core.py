@@ -267,3 +267,47 @@ def _find(
                 nt += 1
                 break
     return nt
+
+
+@nb.njit(cache=True)
+def _walk(m, o, h, l, c, T, dirs, mult, R, be, tick, through, delay, pts, xbar, why):
+    """Follow every trade minute by minute.
+
+    why: 1 stop, 2 target, 3 time, 0 no trade. If stop and target are in the same minute the
+    stop counts, and the minute of the fill can't hit the target.
+    """
+    for i in range(len(T)):
+        f = int(T[i, 2]) + delay
+        ent = int(T[i, 3])
+        rk = int(T[i, 4]) * mult
+        xl = int(T[i, 13])
+        b = int(T[i, 14])
+        D = dirs[i]
+        real = D == int(T[i, 1])
+        stop = ent - D * rk
+        tgt = ent + D * R * rk if R > 0 else 0
+        p = ent
+        s = stop
+        done = False
+        for k in range(f, b):
+            if k >= xl:
+                pts[i] = D * (o[k] - p)
+                why[i] = 3
+                xbar[i] = k
+                done = True
+                break
+            first = k == f and delay == 0
+            if not (first and not real):
+                if (D == 1 and l[k] <= s) or (D == -1 and h[k] >= s):
+                    e = s
+                    if not first and ((D == 1 and o[k] < s) or (D == -1 and o[k] > s)):
+                        e = o[k]  # opened beyond the stop
+                    pts[i] = D * (e - p)
+                    why[i] = 1
+                    xbar[i] = k
+                    done = True
+                    break
+        if not done:
+            pts[i] = D * (c[b - 1] - p)
+            why[i] = 3
+            xbar[i] = b - 1
