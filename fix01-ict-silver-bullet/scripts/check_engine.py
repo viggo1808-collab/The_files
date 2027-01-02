@@ -97,3 +97,20 @@ for y in ["GC", "6E", "ZC", "CL", "LE", "ZN", "PA", "YM"]:
                         tot += 1
                         bad += abs(res - p[i]) > 1e-6
 print("slow re-walk: checked", tot, "different", bad)
+
+# 3. price really traded one tick through the limit, inside the window
+for y in ["GC", "NQ"]:
+    P = prep(y)
+    T, _ = find(P, 1, 1, 1)
+    f = T[:, 2].astype(int)
+    dr = T[:, 1]
+    print(
+        y,
+        "fill ok",
+        np.all(np.where(dr > 0, P["l"][f] <= T[:, 3] - P["tick"], P["h"][f] >= T[:, 3] + P["tick"])),
+        "time",
+        P["m"][f].min(),
+        P["m"][f].max(),
+        "gap>=avg",
+        np.all(T[:, 10] >= T[:, 11]),
+    )
