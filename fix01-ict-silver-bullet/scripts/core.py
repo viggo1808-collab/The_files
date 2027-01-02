@@ -43,3 +43,51 @@ def load(y):
     h = np.maximum(o, c) + z["h"]
     l = np.minimum(o, c) - z["l"]
     return m, o, h, l, c, float(z["step"][0])
+
+
+@functools.lru_cache(maxsize=4)
+def prep(y):
+    """split the minutes into sessions and add everything that is known before the window"""
+    m, o, h, l, c, step = load(y)
+    ny = m - 1 + 60  # the file has the end of the minute in Chicago, this is the start in New York
+    sd = (ny + 360) // 1440  # a session starts at 18:00 New York
+    mi = (ny - sd * 1440).astype(np.int32)
+    st = np.r_[0, np.nonzero(np.diff(sd))[0] + 1]
+    en = np.r_[st[1:], len(m)]
+    date = pd.to_datetime(sd[st], unit="D")
+    assert date.max() <= LOCK
+    n = len(st)
+    rh = np.full(n, np.nan)
+    rl = rh.copy()
+    ro = rh.copy()
+    rc = rh.copy()
+    for i in range(n):
+        a = st[i] + np.searchsorted(mi[st[i] : en[i]], 570)
+        b = st[i] + np.searchsorted(mi[st[i] : en[i]], 960)
+        if b > a:
+            rh[i] = h[a:b].max()
+            rl[i] = l[a:b].min()
+            ro[i] = o[a]
+            rc[i] = c[b - 1]
+    ok = (date.dayofweek < 5) & ~np.isnan(rh)
+    k = np.nonzero(ok)[0]
+    st, en, date, rh, rl, ro, rc = st[k], en[k], date[k], rh[k], rl[k], ro[k], rc[k]
+    n = len(k)
+    sk = np.array([d in SKIP.get(y, set()) for d in date])
+    pdh = np.r_[np.nan, rh[:-1]]
+    pdl = np.r_[np.nan, rl[:-1]]
+    chg = np.where(sk, rc - ro, rc - np.r_[np.nan, rc[:-1]])
+    chg[0] = 0
+    adj = pd.Series(np.cumsum(chg))
+    tr = np.sign(adj - adj.rolling(50).mean()).shift(1).fillna(0).values
+    rng = pd.Series(rh - rl)
+    # yesterday's range against the 20 days before it
+    sh_y = (rng / rng.rolling(20).mean().shift(1)).shift(1).values
+    # fmt: off
+    return dict(
+        y=y, m=mi, o=o, h=h, l=l, c=c, st=st, en=en, date=date, skip=sk, n=n,
+        pdh=pdh, pdl=pdl, rc=rc, trend=tr, sh_y=sh_y, step=step,
+        tick=int(round(COST.tick_size[y] / step)),
+        pv=COST.tick_value_usd[y] / COST.tick_size[y],
+    )
+    # fmt: on
