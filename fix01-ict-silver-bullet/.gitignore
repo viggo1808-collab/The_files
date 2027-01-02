@@ -1,0 +1,11 @@
+# minute data and the calendar file are not ours to share
+data/
+data_open/
+ext/
+results/*.pkl
+results/*.npz
+results/*.npy
+results/vault_known*
+results/field.json
+results/score_search.csv
+__pycache__/
