@@ -78,3 +78,59 @@ def flat(part, syms, key="net"):
                         ].astype(np.int64)
                     )
     return np.concatenate(OL), np.concatenate(OS), np.concatenate(M), len(dates), len(grp)
+
+
+@nb.njit(cache=True)
+def acc(OL, OS, M, C, n, s, q, nd, daily, D):
+    """number, sum and sum of squares per market and version, plus the total per day if daily"""
+    for i in range(len(M)):
+        im, en, dy, _, tr, bits, c1, c2, _, _ = M[i]
+        L = C[i] == 1
+        sd = 1 if L else 2
+        t = C[i] * tr
+        rr = 1 if t > 0 else (2 if t < 0 else 0)
+        for o in range(10):
+            x = OL[i, o] if L else OS[i, o]
+            if np.isnan(x):
+                continue
+            cf = c1 if o < 5 else c2
+            base = en * 10 + o
+            for si in (0, sd):
+                for dz in range(7):
+                    if not (bits >> dz) & 1:
+                        continue
+                    for j in range(2 if rr > 0 else 1):
+                        r = rr if j else 0
+                        for c in range(cf + 1):
+                            v = (((base * 3 + si) * 7 + dz) * 3 + r) * 2 + c
+                            n[im, v] += 1
+                            s[im, v] += x
+                            q[im, v] += x * x
+                            if daily:
+                                D[dy, v] += x
+
+
+def run(F, C, k, daily=True):
+    OL, OS, M, nd, _ = F
+    n = np.zeros((k, NV), np.int32)
+    s = np.zeros((k, NV))
+    q = np.zeros((k, NV))
+    D = np.zeros((nd if daily else 1, NV), np.float32)
+    acc(OL, OS, M, C, n, s, q, nd, daily, D)
+    return n, s, q, D
+
+
+def tval(n, s, q, mn=100):
+    with np.errstate(all="ignore"):
+        m = s / n
+        sd = np.sqrt((q - n * m * m) / (n - 1))
+        t = m / sd * np.sqrt(n)
+    return np.where(n >= mn, t, -99.0)
+
+
+def tday(n, D, lo, hi, mn=100):
+    X = D[lo:hi]
+    N = hi - lo
+    with np.errstate(all="ignore"):
+        t = X.mean(0) / X.std(0, ddof=1) * np.sqrt(N)
+    return np.where(n.sum(0) >= mn, t, -99.0)
