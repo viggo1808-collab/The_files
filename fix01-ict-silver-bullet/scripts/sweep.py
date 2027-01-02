@@ -134,3 +134,57 @@ def tday(n, D, lo, hi, mn=100):
     with np.errstate(all="ignore"):
         t = X.mean(0) / X.std(0, ddof=1) * np.sqrt(N)
     return np.where(n.sum(0) >= mn, t, -99.0)
+
+
+if __name__ == "__main__":
+    t0 = time.time()
+    F = flat("search", SYMS)
+    M = F[2]
+    k = len(SYMS)
+    print("rows", len(M), "%.0fs" % (time.time() - t0))
+    hi = np.searchsorted(pd.bdate_range("2010-06-07", LOCK), SPLIT)
+    n, s, q, D = run(F, M[:, 3], k)
+    T = tval(n, s, q)
+    TD = tday(n, D, 0, hi)
+    print("%.0fs" % (time.time() - t0))
+    np.savez_compressed(ROOT + "/results/search.npz", n=n, s=s, q=q, T=T, TD=TD)
+    el = n >= 100
+    print(
+        "versions with 100+ trades",
+        el.sum(),
+        "of",
+        k * NV,
+        "| profitable",
+        (el & (s > 0)).sum(),
+        "%.1f%%" % (100 * (el & (s > 0)).sum() / el.sum()),
+    )
+    top = []
+    for im, y in enumerate(SYMS):
+        v = T[im].argmax()
+        top.append(
+            dict(sym=y, v=int(v), n=int(n[im, v]), avg=1000 * s[im, v] / n[im, v], t=T[im, v], **name(v))
+        )
+    top = pd.DataFrame(top).sort_values("t", ascending=False)
+    print(top.to_string())
+    top.to_csv(ROOT + "/results/finalists.csv", index=False)
+    v = TD.argmax()
+    print(
+        "ONE RULE",
+        v,
+        name(v),
+        "n",
+        n[:, v].sum(),
+        "avg %.1f" % (1000 * s[:, v].sum() / n[:, v].sum()),
+        "t",
+        TD[v],
+    )
+    json.dump(
+        dict(
+            v=int(v),
+            **name(v),
+            n=int(n[:, v].sum()),
+            avg=1000 * s[:, v].sum() / n[:, v].sum(),
+            t=float(TD[v]),
+        ),
+        open(ROOT + "/results/onerule.json", "w"),
+    )
