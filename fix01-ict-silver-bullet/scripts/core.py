@@ -287,6 +287,17 @@ def _walk(m, o, h, l, c, T, dirs, mult, R, be, tick, through, delay, pts, xbar, 
         stop = ent - D * rk
         tgt = ent + D * R * rk if R > 0 else 0
         p = ent
+        if delay > 0:
+            if f >= xl or f >= b:
+                why[i] = 0
+                continue
+            p = o[f]
+            if (D == 1 and p <= stop) or (D == -1 and p >= stop):
+                why[i] = 0
+                continue
+            if R > 0 and ((D == 1 and p >= tgt) or (D == -1 and p <= tgt)):
+                why[i] = 0
+                continue
         s = stop
         done = False
         for k in range(f, b):
