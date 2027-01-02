@@ -373,3 +373,40 @@ def walk(P, T, dirs, mult, ex, through=1, delay=0):
     )
     # fmt: on
     return pts, xb, why
+
+
+def sides(P, yrs, mins):
+    """Slippage of one side in dollars. Day = 9:30 to 16:00 New York, 14:20 for grains and livestock."""
+    y = P["y"]
+    C = COST.loc[y]
+    end = 860 if C.group in ("Grains", "Livestock") else 960
+    day = (mins >= 570) & (mins < end)
+    sd, sn = C.slippage_per_side_day, C.slippage_per_side_night
+    if np.isnan(sn):
+        sn = sd
+    o = np.where(day, sd, sn).astype(float)
+    if y in SLIP.index.get_level_values(0):
+        for yr in np.unique(yrs):
+            if yr < 2021:
+                q = SLIP.loc[y]
+                a = q.loc[yr] if yr in q.index else q.iloc[0]
+                n_ = a.slippage_usd_per_side_night
+                n_ = a.slippage_usd_per_side_day if np.isnan(n_) else n_
+                k = yrs == yr
+                o[k] = np.where(day[k], a.slippage_usd_per_side_day, n_)
+    return o
+
+
+def netR(P, T, pts, xb, why, mult, k=1.0):
+    """result after costs, the cost, and the cost known before entry, all in R"""
+    yrs = P["date"].year.values[T[:, 0].astype(int)]
+    f = T[:, 2].astype(int)
+    usd = T[:, 4] * mult * P["step"] * P["pv"]
+    si = sides(P, yrs, P["m"][f])
+    so = sides(P, yrs, P["m"][xb])
+    cost = COST.fees_round_turn[P["y"]] + si + so * (1 + (why == 1))
+    return (
+        pts * P["step"] * P["pv"] / usd - k * cost / usd,
+        cost / usd,
+        (COST.fees_round_turn[P["y"]] + 2 * si) / usd,
+    )
