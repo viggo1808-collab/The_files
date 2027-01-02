@@ -130,3 +130,71 @@ print(
     judge(r.x, r.p, r.dbl, r.late, r.nb, 1, r.p),
 )
 E2.drop(columns="x").to_csv(ROOT + "/results/exam_door2.csv", index=False)
+
+# door 3: one version for all markets
+v = json.load(open(ROOT + "/results/onerule.json"))["v"]
+xs = [trades(i, v)[0] for i in range(k)]
+x = np.concatenate(xs)
+D = G["net"][3][d0:, v]
+t = D.mean() / D.std(ddof=1) * len(D) ** 0.5
+p = 1 - st.t.cdf(t, len(D) - 1)
+g = lambda key: 1000 * G[key][1][:, v].sum() / G[key][0][:, v].sum()
+nb_ = neigh(v)
+npos = np.mean([G["net"][1][:, j].sum() > 0 for j in nb_])
+print(
+    "DOOR 3",
+    name(v),
+    "n",
+    len(x),
+    "avg %.1f t %.2f p %.3f gross %.1f dbl %.1f late %.1f no5 %.1f neighbours %.2f"
+    % (
+        1000 * x.mean(),
+        t,
+        p,
+        g("gross"),
+        g("net2"),
+        g("late"),
+        1000 * np.sort(x)[: len(x) - int(np.ceil(0.05 * len(x)))].mean(),
+        npos,
+    ),
+    judge(x, p, g("net2"), g("late"), npos, 1, p),
+)
+
+# door 4: the weighted score
+B = pd.concat([frame(y, "exam") for y in SYMS], ignore_index=True)
+B.to_pickle(ROOT + "/results/diag_exam.pkl")
+z = np.load(ROOT + "/results/score.npz")
+s = np.c_[np.ones(len(B)), X(B)] @ z["b"]
+kk = s > z["cut"]
+q = B[kk]
+dd = q.groupby("date").net.sum()
+t = q.net.mean() / q.net.std() * len(q) ** 0.5
+print(
+    "DOOR 4 score: n",
+    kk.sum(),
+    "avg %.1f before costs %.1f t %.2f; all trades avg %.1f"
+    % (1000 * q.net.mean(), 1000 * q.gross.mean(), t, 1000 * B.net.mean()),
+    "double costs %.1f" % (1000 * (2 * q.net - q.gross).mean()),
+)
+
+# how did all the other versions do
+n, s_, _, _ = G["net"]
+S = np.load(ROOT + "/results/search.npz")
+ii = np.arange(len(SYMS))
+el = (S["n"] >= 100) & (n[ii] >= 50)
+good = el & (S["s"] > 0)
+print(
+    "versions profitable in search",
+    good.sum(),
+    "of those profitable in exam %.1f%%" % (100 * (s_[ii][good] > 0).mean()),
+    "| all others %.1f%%" % (100 * (s_[ii][el & ~good] > 0).mean()),
+)
+json.dump(
+    dict(
+        n_good=int(good.sum()),
+        still=float((s_[ii][good] > 0).mean()),
+        others=float((s_[ii][el & ~good] > 0).mean()),
+    ),
+    open(ROOT + "/results/field.json", "w"),
+)
+np.savez_compressed(ROOT + "/results/exam.npz", n=n, s=s_, g=G["gross"][1])
