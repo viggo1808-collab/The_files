@@ -177,4 +177,23 @@ def _find(
                 side[j - i0] = -1
                 kind[j - i0] = kl
                 lev[j - i0] = bl
+        av = (h[i0:iW] - l[i0:iW]).mean()
+        # candles of tf minutes inside the window
+        nk = 0
+        ks = np.empty(iE - iW, np.int64)
+        ke = np.empty(iE - iW, np.int64)
+        for j in range(iW, iE):
+            if nk == 0 or m[j] // tf != m[ks[nk - 1]] // tf:
+                ks[nk] = j
+                nk += 1
+            ke[nk - 1] = j
+        KH = np.empty(nk, np.int64)
+        KL = np.empty(nk, np.int64)
+        KO = np.empty(nk, np.int64)
+        KC = np.empty(nk, np.int64)
+        for q in range(nk):
+            KH[q] = h[ks[q] : ke[q] + 1].max()
+            KL[q] = l[ks[q] : ke[q] + 1].min()
+            KO[q] = o[ks[q]]
+            KC[q] = c[ke[q]]
     return nt
