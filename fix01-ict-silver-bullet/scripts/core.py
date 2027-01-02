@@ -307,6 +307,15 @@ def _walk(m, o, h, l, c, T, dirs, mult, R, be, tick, through, delay, pts, xbar, 
                     xbar[i] = k
                     done = True
                     break
+            if R > 0 and not first:
+                if (D == 1 and h[k] >= tgt + through * tick) or (D == -1 and l[k] <= tgt - through * tick):
+                    pts[i] = D * (tgt - p)
+                    why[i] = 2
+                    xbar[i] = k
+                    done = True
+                    break
+            if be and not first and ((D == 1 and h[k] >= ent + rk) or (D == -1 and l[k] <= ent - rk)):
+                s = p if D * (p - s) > 0 else s
         if not done:
             pts[i] = D * (c[b - 1] - p)
             why[i] = 3
