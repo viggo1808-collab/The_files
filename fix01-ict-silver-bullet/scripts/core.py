@@ -196,4 +196,74 @@ def _find(
             KL[q] = l[ks[q] : ke[q] + 1].min()
             KO[q] = o[ks[q]]
             KC[q] = c[ke[q]]
+        taken = False
+        for i in range(2, nk):
+            if taken:
+                break
+            for dr in (-1, 1):
+                if dr == -1:
+                    if not (KL[i - 2] > KH[i] and KC[i - 1] < KO[i - 1]):
+                        continue
+                    lo = KH[i]
+                    hi = KL[i - 2]
+                else:
+                    if not (KH[i - 2] < KL[i] and KC[i - 1] > KO[i - 1]):
+                        continue
+                    lo = KH[i - 2]
+                    hi = KL[i]
+                if hi - lo < tick:
+                    continue
+                if gapmode == 1 and hi - lo < av:
+                    continue
+                c1 = ks[i - 2]
+                c3 = ke[i]
+                sw = -1
+                for j in range(c1, i0 - 1, -1):
+                    if side[j - i0] != 0:
+                        sw = j
+                        break
+                if sw < 0 or side[sw - i0] == 9 or side[sw - i0] != -dr:
+                    continue
+                other = 0
+                for j in range(i0, sw):
+                    if side[j - i0] == dr or side[j - i0] == 9:
+                        other = 1
+                if dr == -1:
+                    ent = lo
+                    stop = h[sw : c3 + 1].max() + tick
+                else:
+                    ent = hi
+                    stop = l[sw : c3 + 1].min() - tick
+                rk = abs(stop - ent)
+                if rk <= 0:
+                    continue
+                fill = -1
+                for k in range(c3 + 1, iE):
+                    if (dr == -1 and h[k] >= ent + through * tick) or (
+                        dr == 1 and l[k] <= ent - through * tick
+                    ):
+                        fill = k
+                        break
+                taken = True
+                if fill < 0:
+                    break
+                xl = a + np.searchsorted(m[a:b], X)
+                r = out[nt]
+                r[0] = d
+                r[1] = dr
+                r[2] = fill
+                r[3] = ent
+                r[4] = rk
+                r[5] = sw
+                r[6] = kind[sw - i0]
+                r[7] = lev[sw - i0]
+                r[8] = c1
+                r[9] = c3
+                r[10] = hi - lo
+                r[11] = av
+                r[12] = other
+                r[13] = xl
+                r[14] = b
+                nt += 1
+                break
     return nt
