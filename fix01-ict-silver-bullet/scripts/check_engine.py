@@ -51,3 +51,49 @@ for y in ("NQ", "ES"):
         M = A.merge(B, on="sess", how="outer")
         ok = ((M.dir_x == M.dir_y) & ((M.pts_x - M.pts_y).abs() < 1e-6)).sum()
         print(y, W, tf, ex, "new", len(A), "old", len(B), "identical", ok)
+# 2. walk random trades again in plain Python: both directions, both stops, every exit
+random.seed(4)
+bad = 0
+tot = 0
+for y in ["GC", "6E", "ZC", "CL", "LE", "ZN", "PA", "YM"]:
+    P = prep(y)
+    for w, tf, g in [(1, 1, 0), (0, 5, 1), (2, 1, 1), (1, 5, 0)]:
+        T, _ = find(P, w, tf, g)
+        if len(T) < 5:
+            continue
+        for mu in (1, 2):
+            for ex in EXITS:
+                for sgn in (1, -1):
+                    p, x, yy = walk(P, T, T[:, 1] * sgn, mu, ex)
+                    for i in random.sample(range(len(T)), 5):
+                        d = int(T[i, 0])
+                        D = int(T[i, 1] * sgn)
+                        f = int(T[i, 2])
+                        ent = T[i, 3]
+                        rk = T[i, 4] * mu
+                        b = P["en"][d]
+                        tk = P["tick"]
+                        Rm = {"1R": 1, "2R": 2, "3R": 3, "2R_BE": 2, "close": None}[ex]
+                        s = ent - D * rk
+                        res = None
+                        X = WINS[w][1]
+                        for k in range(f, b):
+                            if P["m"][k] >= X:
+                                res = D * (P["o"][k] - ent)
+                                break
+                            lo, hi, op = P["l"][k], P["h"][k], P["o"][k]
+                            adv = lo if D == 1 else hi
+                            fav = hi if D == 1 else lo
+                            if not (k == f and sgn == -1) and D * (adv - s) <= 0:
+                                res = D * (s - ent) if (k == f or D * (op - s) >= 0) else D * (op - ent)
+                                break
+                            if Rm and k > f and D * (fav - (ent + D * Rm * rk)) >= tk:
+                                res = Rm * rk
+                                break
+                            if ex == "2R_BE" and k > f and D * (fav - ent) >= rk:
+                                s = ent
+                        if res is None:
+                            res = D * (P["c"][b - 1] - ent)
+                        tot += 1
+                        bad += abs(res - p[i]) > 1e-6
+print("slow re-walk: checked", tot, "different", bad)
