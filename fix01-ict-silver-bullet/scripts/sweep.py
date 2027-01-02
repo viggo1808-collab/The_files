@@ -188,3 +188,36 @@ if __name__ == "__main__":
         ),
         open(ROOT + "/results/onerule.json", "w"),
     )
+    K = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    rng = np.random.default_rng(20270101)
+    nd, ng = F[3], F[4]
+    rec = []
+    for r in range(K):
+        coin = rng.integers(0, 2, (ng, nd, 3)) * 2 - 1
+        C = coin[M[:, 8], M[:, 2], M[:, 9]]
+        n2, s2, q2, D2 = run(F, C, k)
+        T2 = tval(n2, s2, q2)
+        TT = tday(n2, D2, 0, hi)
+        e2 = n2 >= 100
+        rec.append(
+            [T2[SYMS.index("NQ")].max(), T2.max(), TT.max(), (e2 & (s2 > 0)).sum() / e2.sum(), *T2.max(1)]
+        )
+        if r in (0, 9):
+            print(r, "%.0fs" % (time.time() - t0), flush=True)
+    rec = np.array(rec)
+    np.save(ROOT + "/results/coin_hunts.npy", rec)
+    nq = T[SYMS.index("NQ")].max()
+    print(
+        "NQ best t %.2f; coin hunts as good: %.1f%% (median %.2f)"
+        % (nq, 100 * (rec[:, 0] >= nq).mean(), np.median(rec[:, 0]))
+    )
+    print(
+        "best anywhere t %.2f; coin as good %.1f%% (median %.2f)"
+        % (T.max(), 100 * (rec[:, 1] >= T.max()).mean(), np.median(rec[:, 1]))
+    )
+    print(
+        "one rule t %.2f; coin %.1f%% (median %.2f)"
+        % (TD.max(), 100 * (rec[:, 2] >= TD.max()).mean(), np.median(rec[:, 2]))
+    )
+    print("share profitable: real %.3f coin %.3f" % ((el & (s > 0)).sum() / el.sum(), rec[:, 3].mean()))
+    print("%.0fs" % (time.time() - t0))
