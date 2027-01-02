@@ -31,3 +31,15 @@ JOBS = ["Non-Farm Employment Change"]
 CPI = ["CPI m/m", "CPI y/y", "Core CPI m/m"]
 FED = ["FOMC Statement", "Federal Funds Rate"]
 BIG3 = set(red[red.Event.isin(JOBS + CPI + FED)].date)
+
+
+def load(y):
+    """minute bars of one market: time, open, high, low, close, step size"""
+    z = np.load(f"{ROOT}/{DATA}/{y}.npz")
+    m = np.r_[z["m0"], z["m0"][0] + np.cumsum(z["dm"].astype(np.int64))]
+    dc = z["o"].astype(np.int64) + z["c"]
+    c = np.cumsum(dc)
+    o = c - z["c"]
+    h = np.maximum(o, c) + z["h"]
+    l = np.minimum(o, c) - z["l"]
+    return m, o, h, l, c, float(z["step"][0])
