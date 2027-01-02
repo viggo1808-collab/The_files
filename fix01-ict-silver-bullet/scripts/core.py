@@ -331,3 +331,45 @@ def _walk(m, o, h, l, c, T, dirs, mult, R, be, tick, through, delay, pts, xbar, 
             pts[i] = D * (c[b - 1] - p)
             why[i] = 3
             xbar[i] = b - 1
+
+
+# fmt: off
+COLS = [
+    "day", "dir", "fill", "entry", "risk",
+    "sw", "kind", "level",          # bar of the sweep, which level, its price
+    "c1", "c3", "gap", "av",        # first and last bar of the gap, its size, average candle before the window
+    "other",                        # was the other side swept too
+    "xl", "end",                    # time exit, end of the session
+]
+# fmt: on
+
+
+def find(P, w, tf, gapmode, through=1, W=None, X=None):
+    """all entries of one market for one window, candle size and gap filter"""
+    if W is None:
+        W, X = WINS[w]
+    out = np.zeros((P["n"], 15))
+    onr = np.full(P["n"], np.nan)
+    # fmt: off
+    n = _find(
+        P["m"], P["o"], P["h"], P["l"], P["c"], P["st"], P["en"], P["skip"], P["pdh"], P["pdl"],
+        W, X, tf, gapmode, P["tick"], through, 30, 10, out, onr,
+    )
+    # fmt: on
+    return out[:n].copy(), onr
+
+
+def walk(P, T, dirs, mult, ex, through=1, delay=0):
+    """points, exit bar and exit reason for every entry. mult = stop distance, delay = minutes late"""
+    R = {"1R": 1, "2R": 2, "3R": 3, "2R_BE": 2, "close": 0}[ex]
+    n = len(T)
+    pts = np.zeros(n)
+    xb = np.zeros(n, np.int64)
+    why = np.zeros(n, np.int64)
+    # fmt: off
+    _walk(
+        P["m"], P["o"], P["h"], P["l"], P["c"], T, dirs.astype(np.int64),
+        mult, R, ex == "2R_BE", P["tick"], through, delay, pts, xb, why,
+    )
+    # fmt: on
+    return pts, xb, why
