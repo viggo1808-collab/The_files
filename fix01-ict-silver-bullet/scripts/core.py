@@ -91,3 +91,90 @@ def prep(y):
         pv=COST.tick_value_usd[y] / COST.tick_size[y],
     )
     # fmt: on
+
+
+@nb.njit(cache=True)
+def _find(
+    m, o, h, l, c, st, en, skip, pdh, pdl, W, X, tf, gapmode, tick, through, min_win, min_pre, out, onr
+):
+    """Sweep, first gap after it, fill on the retest. Writes one row per trade, columns in COLS."""
+    T0 = W - 30
+    WE = W + 60
+    nt = 0
+    for d in range(len(st)):
+        a, b = st[d], en[d]
+        if skip[d] or np.isnan(pdh[d]):
+            continue
+        i0 = a + np.searchsorted(m[a:b], T0)
+        iW = a + np.searchsorted(m[a:b], W)
+        iE = a + np.searchsorted(m[a:b], WE)
+        if i0 >= b or m[b - 1] < WE:
+            continue
+        if iE - iW < min_win or iW - i0 < min_pre:
+            continue
+        P0 = o[i0]
+        lv = np.empty(6)
+        kd = np.empty(6, np.int64)
+        sd = np.zeros(6, np.int64)
+        nl = 0
+        if i0 > a:
+            sh = h[a:i0].max()
+            sl = l[a:i0].min()
+            onr[d] = sh - sl
+            for v in (sh, sl):
+                if v != P0:
+                    lv[nl] = v
+                    kd[nl] = 0
+                    sd[nl] = 1 if v > P0 else -1
+                    nl += 1
+        for v in (pdh[d], pdl[d]):
+            if v != P0:
+                lv[nl] = v
+                kd[nl] = 1
+                sd[nl] = 1 if v > P0 else -1
+                nl += 1
+        orh = h[i0:iW].max()
+        orl = l[i0:iW].min()
+        side = np.zeros(iE - i0, np.int64)
+        kind = np.zeros(iE - i0, np.int64)
+        lev = np.zeros(iE - i0)
+        for j in range(i0, iE):
+            if j == iW:
+                lv[nl] = orh
+                kd[nl] = 2
+                sd[nl] = 1
+                nl += 1
+                lv[nl] = orl
+                kd[nl] = 2
+                sd[nl] = -1
+                nl += 1
+            hb = False
+            ls = False
+            bh = -1e18
+            bl = 1e18
+            kh = 0
+            kl = 0
+            for q in range(nl):
+                if sd[q] == 1 and h[j] > lv[q]:
+                    hb = True
+                    sd[q] = 0
+                    if lv[q] > bh:
+                        bh = lv[q]
+                        kh = kd[q]
+                elif sd[q] == -1 and l[j] < lv[q]:
+                    ls = True
+                    sd[q] = 0
+                    if lv[q] < bl:
+                        bl = lv[q]
+                        kl = kd[q]
+            if hb and ls:
+                side[j - i0] = 9
+            elif hb:
+                side[j - i0] = 1
+                kind[j - i0] = kh
+                lev[j - i0] = bh
+            elif ls:
+                side[j - i0] = -1
+                kind[j - i0] = kl
+                lev[j - i0] = bl
+    return nt
